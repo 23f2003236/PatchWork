@@ -1,7 +1,7 @@
 # Task ledger
 
-- **Current** · Phase 1 local inspection on `phase-1/inspect`
-- **Next** · verify cross-platform CI for P1-05 and finalize the handoff
+- **Current** · Phase 1 complete on `phase-1/inspect`. The branch is separate from `main`.
+- **Next** · P2-01, when the owner starts Phase 2
 - **Product status** · installed offline CLI, no inference, editing, execution or publication
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
@@ -18,11 +18,11 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 **Scope** · [Inspection contract](docs/Phase1.md) governs R1.
 
 - [x] P1-01 · Add Python packaging, `src/patchwork/` and an installable `patchwork inspect` command. Confirm help and invalid arguments. Add the offline CLI test job to CI alongside handoff checks.
-- [ ] P1-02 · Build the tiny fixture and safe file inventory. Test exclusions, links, Windows junctions, oversized inputs and unchanged target contents.
+- [x] P1-02 · Build the tiny fixture and safe file inventory. Test exclusions, links, Windows junctions, oversized inputs and unchanged target contents.
 - [x] P1-03 · Parse modules, imports, classes, sync and async functions with line spans. A broken file must leave usable neighbors visible.
 - [x] P1-04 · Implement the fixed lexical scoring rules, test classification and stable tie breaks. Check the golden example.
-- [ ] P1-05 · Add text and JSON rendering, limits, failure codes and integration tests on Linux and Windows.
-- [ ] P1-06 · Run the acceptance matrix, capture a real example in README, document limitations and update this checkpoint. Stop before provider work.
+- [x] P1-05 · Add text and JSON rendering, limits, failure codes and integration tests on Linux and Windows.
+- [x] P1-06 · Run the acceptance matrix, capture a real example in README, document limitations and update this checkpoint. Stop before provider work.
 
 ## Remaining milestones
 
@@ -40,9 +40,11 @@ P4 may use a local durable checkpointer. P5 can exercise approval via the CLI. T
 ## Latest handoff
 
 - `pyproject.toml` and `src/patchwork/` provide the installed inspector. `examples/login/` and `tests/cli/` cover the acceptance matrix. [D06](docs/Decisions.md) records the build backend. The handoff now includes source, tests and the demo.
-- Windows 3.13.1 · built the wheel with `python -m pip wheel --no-deps --no-index --no-build-isolation --wheel-dir dist .` and installed into `.venv`. [Verification commands](CONTRIBUTING.md) passed. Six handoff tests, 32 files verified, 18 of 19 CLI tests passed locally. Native junction check passed after the restricted sandbox denied setup. Local Windows symlink creation lacked privilege, so that case needs Linux CI.
+- Windows 3.13.1 · built the wheel with `python -m pip wheel --no-deps --no-index --no-build-isolation --wheel-dir dist .` and installed into `.venv`. [Verification commands](CONTRIBUTING.md) passed. Six handoff tests, 32 files verified, 18 of 19 CLI tests passed locally. Native junction check passed after the restricted sandbox denied setup. Windows lacked local symlink creation privileges, so that case was skipped locally and exercised on Linux.
 - `python -m ruff check src tests/cli` passed. `patchwork inspect --repo examples/login --query "login auth"` returned the documented scores of 7 and 6. Inspection of this checkout reported zero warnings.
-- Remote evidence belongs to the [workflow history](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml). Check the run for the exact commit before relying on any bundle.
+- Full-size temporary fixtures confirmed deterministic cutoffs. 2,001 small files yielded 2,000 modules. 41 files of 512 KiB yielded 40 modules. Both reports set `truncated`. Rebuilding from the extracted handoff reproduced identical ZIP bytes.
+- [Actions run for d52b368](https://github.com/23f2003236/PatchWork/actions/runs/52277800119) passed all four CLI and handoff jobs on Ubuntu 3.12 and Windows 3.13. Delivery only runs on `main`. Check [workflow history](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml) for subsequent commits.
+- P2-01 starts with a fake provider and tests proving offline mode and an empty allowlist send zero requests. Read [provider policy](docs/Providers.md) first. No live keys, product GitHub access or sandbox are needed for this step.
 
 ## Handoff template
 
