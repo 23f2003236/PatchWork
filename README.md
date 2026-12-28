@@ -2,23 +2,38 @@
 
 **From issue to tested pull request.**
 
-[![Phase 0 checks and delivery](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml/badge.svg?branch=main)](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml)
+[![PATCHWORK CI and delivery](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml/badge.svg)](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml)
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Current milestone · Phase 0** — project specifications, handoff and delivery automation. The CLI, model adapters, test sandbox and GitHub App are planned. No product install or API key is needed yet.
+**Phase 1 · Local Python inspection** — Find relevant modules and tests from issue terms. The CLI reads source locally, reports symbols and imports, and explains each match. Model inference, edits, execution and PR creation are future milestones.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
 
-## First target
+## Try it on the included example
 
-A local, read-only investigation. The following command illustrates the **planned Phase 1 interface**.
+Use Python 3.12+ in an activated virtual environment from this checkout. [Setup instructions](CONTRIBUTING.md) include PowerShell and POSIX commands. Installation may fetch the pinned build backend. Inspection runs offline with no third-party dependencies or API keys.
 
 ```sh
-patchwork inspect --repo ./demo-app --query "valid login returns 500" --json
+python -m pip install --no-deps .
+patchwork inspect --repo examples/login --query "login auth"
 ```
 
-The report should identify candidate files, symbols, imports and nearby tests. Each match should explain why it ranked there. The same input should give the same report offline. [See the sample response and edge cases](docs/Phase1.md).
+```text
+Python files: 2 | Test files: 1 | Symbols: 2 | Warnings: 0
+Matches shown: 2
+    7  tests/test_login.py  (import:auth, path:login, symbol:login)
+    6  app/auth.py  (path:auth, symbol:login)
+```
+
+The test scores seven because `login` occurs in a symbol (+4) and path (+2), and `auth` occurs in an import (+1). Scores describe lexical overlap. They do not establish the cause of a bug.
+
+```sh
+patchwork inspect --repo src
+patchwork inspect --repo examples/login --query "login auth" --top-k 1 --json
+```
+
+Omit the query for an inventory. JSON includes qualified symbols, line spans, imports, test flags and warnings. `--top-k` limits matches only. Check `truncated` and `warnings` before relying on coverage. Limits are 2,000 candidates, 512 KiB per file and 20 MiB total. Links and generated directories are skipped. Use a stable local tree. [Read the output contract and limitations](docs/Phase1.md).
 
 ## What a successful fix will look like
 
@@ -33,11 +48,12 @@ This is the demo specification. Results will be published after reproducible run
 
 ## Verify this checkout
 
-Use Python 3.12 or newer and Git. Run from the project root. These checks use the standard library and work without credentials.
+Run from the project root with the package installed in the active environment. The two test suites run offline.
 
 ```sh
 python scripts/handoff.py check
 python -m unittest discover -s tests -v
+python -m unittest discover -s tests/cli -v
 python scripts/handoff.py build
 python scripts/handoff.py verify
 ```
@@ -50,7 +66,7 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | --- | --- |
 | User goals, release criteria and scope | [Product requirements](PRD.md) |
 | Current work, dependencies and completion checks | [Task ledger](Task.md) · [Agent instructions](AGENTS.md) |
-| First CLI and ranking rules | [Phase 1 brief](docs/Phase1.md) |
+| CLI and ranking rules | [Inspection guide](docs/Phase1.md) |
 | Components, agent loop and design decisions | [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) |
 | Persistence, permissions and resumability | [Database](Database.md) · [API contracts](docs/API.md) |
 | Free-tier routing and data controls | [Providers](docs/Providers.md) · [Security](SECURITY.md) |

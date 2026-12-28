@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "patchwork-inspect"
+version = "0.1.0"
+description = "Inspect local Python repositories and rank code locations offline"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+patchwork = "patchwork.cli:main"
+
+[tool.setuptools]
+packages = ["patchwork"]
+package-dir = {"" = "src"}
+
+[tool.ruff]
+target-version = "py312"
+line-length = 96

@@ -1,14 +1,15 @@
 # Continuous integration and delivery
 
-**Deliverable** · a portable documentation and tooling archive for the exact revision. Service deployment, releases and repository protection settings are outside Phase 0.
+**Deliverable** · a portable archive with documentation, inspector source, example, tests and tooling for the exact revision. Hosted services and releases are planned separately.
 
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
 | PR targeting `main` | Ubuntu with Python 3.12 and Windows with 3.13 | None |
-| Push to `main` | Same matrix | Upload after both pass, then download and verify |
+| Push to `phase-1/**` | Same matrix | None |
+| Push to `main` | Same matrix | Upload after all four jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
-The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. No external model, secret or package install is needed by the Python checks. Run duration is capped per job.
+The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. Separate CLI jobs install the package, run offline unit and integration tests and smoke-test the installed command on the login fixture. Only package setup may need a build dependency download. No provider keys or live inference are used.
 
 ## What is checked
 
@@ -28,4 +29,4 @@ The workflow requests 14 days of [artifact retention](https://docs.github.com/en
 
 ## Future gates
 
-Add CI for package installation, CLI integration and platform tests in P1. Add fake-provider contract tests in P2 and isolated runner checks in P3. Later add migrations, frontend builds and a staging smoke test before any hosted deployment. Decide on environment credentials, rollback target and approval policy with the maintainer at that milestone.
+Add fake-provider contract tests in P2 and isolated runner checks in P3. Later add migrations, frontend builds and a staging smoke test before any hosted deployment. Decide on environment credentials, rollback target and approval policy with the maintainer at that milestone.

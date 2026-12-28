@@ -1,6 +1,6 @@
 # Security model
 
-Phase 0 contains project documentation and its delivery tooling. The application controls below are requirements for later implementation. Do not point an experimental runner at untrusted projects.
+Phase 1 provides an offline, read-only inspector for stable, authorized local directories. Do not inspect a tree being concurrently modified. Use the installed console script from a trusted environment outside the target. Python interpreter startup and module search paths are outside the scanner's control. The CLI skips links, checks containment and bounds file reads. It is not a sandbox for hostile inputs. Later phases must satisfy the controls below before enabling execution or publishing.
 
 ## Trust boundaries
 

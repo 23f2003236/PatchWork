@@ -1,6 +1,6 @@
 # Phase 1 · Read-only repository inspection
 
-**Status** · implementation brief. Begin only in the next requested phase.
+**Status** · implemented in `patchwork-inspect` 0.1.0. [Install and test](../CONTRIBUTING.md) before running the examples.
 
 **Outcome** · a developer can locate likely source files and tests from a short issue without running project code.
 
@@ -73,4 +73,8 @@ Allowed symbol kinds are `class`, `function`, `async_function`, `method` and `as
 | Missing root, bad K, tokenless query | Exit 2, concise stderr and empty stdout |
 | Budget crossed and unreadable file | Deterministic truncation or warning without a crash |
 
-Use temporary directories, simulated permission failures and platform-aware link tests. Record any skipped link case. Run Windows and Linux CI. Add the exact installation and test commands to [contributing](../CONTRIBUTING.md) when packaging exists.
+The installed-command tests compare the JSON example above with `examples/login`. Inventory tests use temporary directories, small injected budgets, simulated permission failures and platform-aware link checks. GitHub Actions runs both suites on Windows and Linux.
+
+## Limits of interpretation
+
+The parser uses the running Python interpreter's grammar. A newer Python syntax can produce a warning on an older interpreter. Definitions and imports are syntactic, including those in conditional branches. The tool does not follow dynamic imports or evaluate decorators. Classify hits as candidates for manual inspection. Review `warnings` and `truncated` even after exit 0.

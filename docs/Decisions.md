@@ -9,10 +9,10 @@ These are accepted design defaults for the initial roadmap. Supersede a decision
 | D03 | Separate model reasoning from deterministic side effects. Start with one model-driven loop. Compare specialized roles on identical tasks. | More contracts and fixtures. Add parallelism only when measured gains justify calls and complexity. |
 | D04 | Support four opt-in, free-only providers with offline defaults. Selection depends on cost eligibility, privacy, capability and remaining budget. | Some runs block. Revisit route eligibility whenever provider terms or account settings change. |
 | D05 | Deliver a versioned handoff through GitHub Actions on main. Defer service deployments until a runnable artifact and target exist. | The bundle has no live application. Add product gates as each component becomes testable. |
+| D06 | Build `patchwork-inspect` with pinned setuptools 80.9.0, a `src` layout and a `patchwork` console script. Test the installed distribution with unittest. | Build isolation may need a package download. Runtime and tests use the standard library. Revisit when the provider layer adds dependencies. |
 
 ## Decisions still open
 
-- Choose a packaging backend during P1-01 and pin development tools then.
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.
 - Choose runner isolation for untrusted public projects before offering hosted execution. Local demo fixtures come first.
 - Choose hosting, retention periods, project license and release policy with the owner before distribution beyond this repository.

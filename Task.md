@@ -1,8 +1,8 @@
 # Task ledger
 
-- **Current** · Phase 0 foundation
-- **Next** · P1-01, in the next owner-requested session
-- **Product status** · no application code, credentials, database, deployments or benchmark results yet
+- **Current** · Phase 1 local inspection on `phase-1/inspect`
+- **Next** · verify cross-platform CI for P1-05 and finalize the handoff
+- **Product status** · installed offline CLI, no inference, editing, execution or publication
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
 
@@ -15,12 +15,12 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 
 ## Phase 1 · Inspect a local Python project
 
-**Prerequisite** · owner starts Phase 1. [Implementation brief](docs/Phase1.md) governs R1.
+**Scope** · [Inspection contract](docs/Phase1.md) governs R1.
 
-- [ ] P1-01 · Add Python packaging, `src/patchwork/` and an installable `patchwork inspect` command. Confirm help and invalid arguments. Add the offline CLI test job to CI alongside handoff checks.
+- [x] P1-01 · Add Python packaging, `src/patchwork/` and an installable `patchwork inspect` command. Confirm help and invalid arguments. Add the offline CLI test job to CI alongside handoff checks.
 - [ ] P1-02 · Build the tiny fixture and safe file inventory. Test exclusions, links, Windows junctions, oversized inputs and unchanged target contents.
-- [ ] P1-03 · Parse modules, imports, classes, sync and async functions with line spans. A broken file must leave usable neighbors visible.
-- [ ] P1-04 · Implement the fixed lexical scoring rules, test classification and stable tie breaks. Check the golden example.
+- [x] P1-03 · Parse modules, imports, classes, sync and async functions with line spans. A broken file must leave usable neighbors visible.
+- [x] P1-04 · Implement the fixed lexical scoring rules, test classification and stable tie breaks. Check the golden example.
 - [ ] P1-05 · Add text and JSON rendering, limits, failure codes and integration tests on Linux and Windows.
 - [ ] P1-06 · Run the acceptance matrix, capture a real example in README, document limitations and update this checkpoint. Stop before provider work.
 
@@ -39,9 +39,9 @@ P4 may use a local durable checkpointer. P5 can exercise approval via the CLI. T
 
 ## Latest handoff
 
-- Phase 0 added root specifications, `docs/`, `.github/`, `scripts/handoff.py` and `tests/test_handoff.py`. The [four local checks](CONTRIBUTING.md) passed on Windows with Python 3.13.1. Six tests passed and the 21-file bundle verified.
-- Decision record [D01–D05](docs/Decisions.md) explains the local-first sequence. No API key, cloud host or Docker installation is needed for P1.
-- First action in P1-01: create a failing CLI help test and choose a minimal packaging backend. Keep the runtime standard-library-only for inspection.
+- `pyproject.toml` and `src/patchwork/` provide the installed inspector. `examples/login/` and `tests/cli/` cover the acceptance matrix. [D06](docs/Decisions.md) records the build backend. The handoff now includes source, tests and the demo.
+- Windows 3.13.1 · built the wheel with `python -m pip wheel --no-deps --no-index --no-build-isolation --wheel-dir dist .` and installed into `.venv`. [Verification commands](CONTRIBUTING.md) passed. Six handoff tests, 32 files verified, 18 of 19 CLI tests passed locally. Native junction check passed after the restricted sandbox denied setup. Local Windows symlink creation lacked privilege, so that case needs Linux CI.
+- `python -m ruff check src tests/cli` passed. `patchwork inspect --repo examples/login --query "login auth"` returned the documented scores of 7 and 6. Inspection of this checkout reported zero warnings.
 - Remote evidence belongs to the [workflow history](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml). Check the run for the exact commit before relying on any bundle.
 
 ## Handoff template

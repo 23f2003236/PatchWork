@@ -21,6 +21,6 @@ This file is the entry point for Codex, Antigravity, OpenCode, Freebuff and huma
 
 ## Prompt for the next chat
 
-> Start PATCHWORK Phase 1. Read AGENTS.md, Task.md, PRD.md, SECURITY.md and docs/Phase1.md from this checkout. Check Git state and run the existing checks. Begin with P1-01 or the first unfinished prerequisite. Implement only the Phase 1 read-only Python inspection CLI and its tests. Keep it offline. Update Task.md with evidence and the next step before stopping.
+> Read AGENTS.md, Task.md, PRD.md and SECURITY.md. Confirm this checkout contains the Phase 1 inspector and run both suites from CONTRIBUTING.md. Resolve any open Phase 1 acceptance checks first. If the owner requested Phase 2, read docs/Providers.md and docs/Architecture.md and start P2-01 with a fake adapter and offline policy tests. Keep live inference disabled. Update Task.md with evidence and the next step before stopping.
 
 If working from an archive, verify its checksum and compare its contents with the latest checkout before continuing. Git history and application secrets are intentionally absent from the archive.

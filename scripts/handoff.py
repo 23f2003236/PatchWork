@@ -21,6 +21,10 @@ FILES = (
     "docs/API.md", "docs/Architecture.md", "docs/Decisions.md",
     "docs/Delivery.md", "docs/Evaluation.md", "docs/Phase1.md",
     "docs/Providers.md", "scripts/handoff.py", "tests/test_handoff.py",
+    "pyproject.toml", "examples/login/app/auth.py", "examples/login/tests/test_login.py",
+    "src/patchwork/__init__.py", "src/patchwork/__main__.py", "src/patchwork/cli.py",
+    "src/patchwork/analysis.py", "src/patchwork/inventory.py", "src/patchwork/ranking.py",
+    "tests/cli/test_command.py", "tests/cli/test_inventory.py",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",

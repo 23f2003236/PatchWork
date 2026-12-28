@@ -2,20 +2,51 @@
 
 Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a clean understanding of local changes. Keep changes small enough to review and identify their acceptance case in the PR.
 
-## Phase 0 setup
+## Install the inspector
 
-Git and Python 3.12+ are sufficient. No package install, Docker daemon or credentials are required to verify a checkout. On Windows use `py -3.13` if `python` does not select a suitable interpreter.
+Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the branch containing Phase 1 before installation.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
+git switch phase-1/inspect
+```
+
+On Windows in PowerShell, activate a new environment for this terminal.
+
+```powershell
+py -3.13 -m venv .venv
+$env:Path = "$((Resolve-Path .venv\Scripts).Path);$env:Path"
+```
+
+On Linux or macOS use the following commands.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+```
+
+Install the package and check the entry point. Repeat the install after source changes. The isolated build may fetch `setuptools==80.9.0`. For an offline install with this backend already available in your active environment, add `--no-index --no-build-isolation`.
+
+```sh
+python -m pip install --no-deps .
+patchwork inspect --help
+patchwork inspect --repo examples/login --query "login auth" --json
+```
+
+## Verify changes
+
+Run both suites. The CLI tests invoke the installed executable on PATH and the installed package. The handoff tests and archive commands can run without installation. The junction case is Windows-only and Windows symlink creation may require privileges. Record skips.
+
+```sh
 python scripts/handoff.py check
 python -m unittest discover -s tests -v
+python -m unittest discover -s tests/cli -v
 python scripts/handoff.py build
 python scripts/handoff.py verify
 ```
 
-Skip clone and change-directory steps in an existing checkout. See [delivery](docs/Delivery.md) for CI triggers and outputs.
+See [delivery](docs/Delivery.md) for CI triggers and outputs.
 
 ## Review checklist
 
