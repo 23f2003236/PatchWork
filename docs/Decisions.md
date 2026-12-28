@@ -11,6 +11,14 @@ These are accepted design defaults for the initial roadmap. Supersede a decision
 | D05 | Deliver a versioned handoff through GitHub Actions on main. Defer service deployments until a runnable artifact and target exist. | The bundle has no live application. Add product gates as each component becomes testable. |
 | D06 | Build `patchwork-inspect` with pinned setuptools 80.9.0, a `src` layout and a `patchwork` console script. Test the installed distribution with unittest. | Build isolation may need a package download. Runtime and tests use the standard library. Revisit when the provider layer adds dependencies. |
 
+## D07 · Phase 2 proposal boundary
+
+The caller chooses the editable paths. The model proposes exact line replacements and the application computes the unified diff from disposable copies. This preserves the inspected bytes and prevents a model from introducing filesystem operations. The trade-off is a smaller scope than arbitrary patch application. Add new-file support only with a separate policy for regression tests.
+
+## D08 · Provider access
+
+Use standard-library HTTPS for the four fixed adapters and inject a fake transport in tests. Live mode requires explicit per-prompt, per-key and per-route review. This allows offline development while retaining manual responsibility for current billing and public-data permission. See [provider policy](Providers.md).
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

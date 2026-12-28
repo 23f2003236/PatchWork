@@ -2,14 +2,14 @@
 
 Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a clean understanding of local changes. Keep changes small enough to review and identify their acceptance case in the PR.
 
-## Install the inspector
+## Install the CLI
 
-Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the branch containing Phase 1 before installation.
+Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 2 branch before installation.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-1/inspect
+git switch phase-2/propose
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -32,6 +32,7 @@ Install the package and check the entry point. Repeat the install after source c
 python -m pip install --no-deps .
 patchwork inspect --help
 patchwork inspect --repo examples/login --query "login auth" --json
+patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py --response examples/cart-response.json --json
 ```
 
 ## Verify changes

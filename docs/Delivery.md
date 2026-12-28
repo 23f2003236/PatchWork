@@ -5,7 +5,7 @@
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
 | PR targeting `main` | Ubuntu with Python 3.12 and Windows with 3.13 | None |
-| Push to `phase-1/**` | Same matrix | None |
+| Push to `phase-1/**` or `phase-2/**` | Same matrix | None |
 | Push to `main` | Same matrix | Upload after all four jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
@@ -29,4 +29,4 @@ The workflow requests 14 days of [artifact retention](https://docs.github.com/en
 
 ## Future gates
 
-Add fake-provider contract tests in P2 and isolated runner checks in P3. Later add migrations, frontend builds and a staging smoke test before any hosted deployment. Decide on environment credentials, rollback target and approval policy with the maintainer at that milestone.
+P2 checks include mock provider contracts and offline cart replay. Add isolated runner checks in P3. Later add migrations, frontend builds and a staging smoke test before any hosted deployment. Decide on environment credentials, rollback target and approval policy with the maintainer at that milestone.

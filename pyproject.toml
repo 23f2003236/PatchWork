@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "patchwork-inspect"
-version = "0.1.0"
-description = "Inspect local Python repositories and rank code locations offline"
+version = "0.2.0"
+description = "Inspect Python repositories and preview bounded fixes on disposable copies"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = []

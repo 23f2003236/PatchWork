@@ -6,7 +6,7 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Phase 1 · Local Python inspection** — Find relevant modules and tests from issue terms. The CLI reads source locally, reports symbols and imports, and explains each match. Model inference, edits, execution and PR creation are future milestones.
+**Phase 2 · Propose a patch** — Find relevant modules, preview bounded context and review a candidate diff. The CLI runs offline by default. It applies edits only to temporary copies. Execution, regression checks and PR creation are future milestones.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
 
@@ -34,6 +34,21 @@ patchwork inspect --repo examples/login --query "login auth" --top-k 1 --json
 ```
 
 Omit the query for an inventory. JSON includes qualified symbols, line spans, imports, test flags and warnings. `--top-k` limits matches only. Check `truncated` and `warnings` before relying on coverage. Limits are 2,000 candidates, 512 KiB per file and 20 MiB total. Links and generated directories are skipped. Use a stable local tree. [Read the output contract and limitations](docs/Phase1.md).
+
+## Preview a fix offline
+
+The cart fixture adds unit price and quantity. Replay a saved response against that file to inspect the proposed correction.
+
+```sh
+patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py --response examples/cart-response.json
+```
+
+```diff
+-    return unit_price + quantity
++    return unit_price * quantity
+```
+
+The command prints a plan, acceptance criteria, line reference and diff digest. This example uses a synthetic response and makes zero network calls. The original file stays unchanged. A proposal is unverified until tested. Use `--preview` instead of `--response ...` to inspect the context locally. [Proposal guide](docs/Phase2.md)
 
 ## What a successful fix will look like
 
@@ -73,4 +88,4 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | Benchmarks and failure analysis | [Evaluation](docs/Evaluation.md) |
 | Local checks, reviews and CI/CD | [Contributing](CONTRIBUTING.md) · [Delivery](docs/Delivery.md) |
 
-The planned provider pool includes OpenRouter, NVIDIA, Groq and Gemini. All routes start disabled. Offline investigation and CI must stay usable even if every provider is unavailable.
+OpenRouter, NVIDIA, Groq and Gemini adapters are covered by mocked contract tests. Live inference is disabled by default. No provider account or live model has been verified.

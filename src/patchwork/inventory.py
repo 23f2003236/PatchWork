@@ -60,7 +60,10 @@ def _children(
     return sorted(entries, reverse=True)
 
 
-def scan(directory: Path, limits: Limits = DEFAULT_LIMITS) -> Inventory:
+def scan(
+    directory: Path, limits: Limits = DEFAULT_LIMITS, *, capture: dict[str, bytes] | None = None
+) -> Inventory:
+    """Optionally keep exact parsed bytes for preselected paths only."""
     result = Inventory()
     try:
         if directory.is_symlink() or directory.is_junction():
@@ -103,6 +106,8 @@ def scan(directory: Path, limits: Limits = DEFAULT_LIMITS) -> Inventory:
                 if len(data) != size or os.fstat(stream.fileno()).st_size != size:
                     raise SourceError("io_error")
             result.files.append(parse_module(relative, data))
+            if capture is not None and relative in capture:
+                capture[relative] = data
         except SourceError as error:
             result.warnings.append({"path": relative, "code": str(error)})
         except (OSError, RuntimeError):

@@ -21,6 +21,6 @@ This file is the entry point for Codex, Antigravity, OpenCode, Freebuff and huma
 
 ## Prompt for the next chat
 
-> Read AGENTS.md, Task.md, PRD.md and SECURITY.md. Confirm this checkout contains the Phase 1 inspector and run both suites from CONTRIBUTING.md. Resolve any open Phase 1 acceptance checks first. If the owner requested Phase 2, read docs/Providers.md and docs/Architecture.md and start P2-01 with a fake adapter and offline policy tests. Keep live inference disabled. Update Task.md with evidence and the next step before stopping.
+> Read AGENTS.md, Task.md, PRD.md, SECURITY.md and docs/Phase2.md. Confirm this checkout contains the proposal CLI and run both suites from CONTRIBUTING.md. If the owner requests Phase 3, read docs/Architecture.md and start with a restricted runner design and tests on owned fixtures. Keep live inference disabled. Never execute inspected code directly on the host. Update Task.md with evidence and the next step before stopping.
 
 If working from an archive, verify its checksum and compare its contents with the latest checkout before continuing. Git history and application secrets are intentionally absent from the archive.

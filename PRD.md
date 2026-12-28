@@ -1,7 +1,7 @@
 # Product requirements
 
 - **Owner** · repository maintainer
-- **Stage** · Phase 1 local inspection for the Python V1
+- **Stage** · Phase 2 bounded proposals for the Python V1
 - **Primary user** · a developer with a reproducible issue in an authorized Python repository
 
 ## User outcome

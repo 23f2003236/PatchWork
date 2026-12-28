@@ -2,7 +2,7 @@ name: PATCHWORK CI and delivery
 
 on:
   push:
-    branches: [main, 'phase-1/**']
+    branches: [main, 'phase-1/**', 'phase-2/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
       - run: python scripts/handoff.py verify
 
   inspect:
-    name: Inspect CLI (${{ matrix.os }}, Python ${{ matrix.python }})
+    name: Test CLI (${{ matrix.os }}, Python ${{ matrix.python }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 8
     strategy:
@@ -60,6 +60,8 @@ jobs:
         run: python -m unittest discover -s tests/cli -v
       - name: Smoke test installed command
         run: patchwork inspect --repo examples/login --query "login auth" --json
+      - name: Preview offline patch
+        run: patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py --response examples/cart-response.json --json
 
   deliver:
     name: Deliver verified handoff

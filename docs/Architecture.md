@@ -1,6 +1,6 @@
 # Architecture and workflow
 
-**Proposed V1** · [Phase 1](Phase1.md) implements only local inventory, parsing and ranking. Introduce the remaining boundaries as their [milestones](../Task.md) open.
+**Proposed V1** · [Phase 1](Phase1.md) implements local inventory, parsing and ranking. [Phase 2](Phase2.md) adds a provider gateway, typed plan validation and disposable patch previews. Introduce the remaining boundaries as their [milestones](../Task.md) open.
 
 ```mermaid
 flowchart LR

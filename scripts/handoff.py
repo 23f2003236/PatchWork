@@ -25,6 +25,9 @@ FILES = (
     "src/patchwork/__init__.py", "src/patchwork/__main__.py", "src/patchwork/cli.py",
     "src/patchwork/analysis.py", "src/patchwork/inventory.py", "src/patchwork/ranking.py",
     "tests/cli/test_command.py", "tests/cli/test_inventory.py",
+    "docs/Phase2.md", "examples/cart/pricing.py", "examples/cart-response.json",
+    "src/patchwork/contract.py", "src/patchwork/proposal.py", "src/patchwork/providers.py",
+    "tests/cli/test_proposal.py", "tests/cli/test_providers.py",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",

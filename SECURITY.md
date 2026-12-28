@@ -4,6 +4,8 @@ Phase 1 provides an offline, read-only inspector for stable, authorized local di
 
 ## Trust boundaries
 
+Phase 2 adds [proposal previews](docs/Phase2.md). Only use operator-controlled review files outside the target. A review is a local assertion of permission and free eligibility. It cannot verify billing or detect every secret. Protect reviews and credentials, keep live mode disabled for private repositories and treat model-generated code as untrusted even after syntax validation.
+
 | Input or effect | Required control | Test before enabling |
 | --- | --- | --- |
 | Target repository | Treat text as data. Restrict paths, sizes and file types. Reject links and out-of-root reads. | Outside sentinel stays unread. No imported project module executes. |

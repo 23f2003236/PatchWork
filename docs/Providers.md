@@ -1,6 +1,6 @@
 # Free-only model routing
 
-**P2 design** · all four adapters are planned. Nothing in Phase 0 or Phase 1 reads keys or calls an inference API. The committed [environment template](../.env.example) contains variable names and disabled defaults only.
+**Phase 2** · all four HTTPS adapters are implemented with synthetic contract tests. Live requests were not made. [Offline preview and replay](Phase2.md) need no keys. The CLI reads process environment variables only for an explicitly requested remote proposal. It never loads a target project's environment file. The [environment template](../.env.example) lists disabled defaults.
 
 ## Routes to evaluate
 
@@ -21,6 +21,33 @@ GLM, Nemotron and Gemma are candidates for evaluation. An OpenRouter listing for
 - Maintain a local eligibility record with route, model ID, allowed data class, features, review date and expiry. Invalidate it on account, pricing or endpoint changes. Keep provider hosts fixed in the adapters.
 - Use public demo code approved for remote processing. Default-deny private repositories. Permission is per destination, including fallback providers. Send only the minimum redacted excerpts. No credentials, personal data, complete snapshots or raw environment logs.
 
+## Local eligibility record
+
+Keep live inference disabled unless the account owner has verified every condition above. A local record cannot prove the provider's current price or data handling. Use a trusted file outside the project under inspection. Each key is a route ID. The following deliberately incomplete example will be rejected.
+
+```json
+{
+  "groq": {
+    "model": "<exact reviewed identifier>",
+    "free": false,
+    "data_class": "public_demo",
+    "feature": "text_json",
+    "context_tokens": 0,
+    "reviewed": "YYYY-MM-DD",
+    "expires": "YYYY-MM-DD",
+    "prompt_sha256": "<fingerprint from --preview --json>",
+    "key_sha256": "<local fingerprint of the approved credential>"
+  }
+}
+```
+
+1. Check the exact public demo prompt with `--preview --json`. Review the full task, paths and excerpts. The digest covers the UTF-8 prompt. Consent also permits one fixed formatting reminder if the response is malformed.
+2. Independently verify the model's free plan, credentials, context capacity and data terms. Bind the approval to the SHA-256 of the key's exact bytes, computed locally. Do not publish either the key or the review. Use calendar dates in UTC. Expiry is exclusive. Set `free` to the JSON boolean `true` only after verification. Remove or replace the record whenever billing, access or pricing changes.
+3. The remote mode requires `--approval PATH` in place of the offline mode flag. It also requires `PATCHWORK_OFFLINE=false`, the mandatory free-only policy, the named enabled routes, one exact allowed model per route and approved keys in the process environment. Neither a key nor a review file alone enables a request. The CLI rereads consent before each send. It cannot recall data already sent.
+4. Review destinations separately. A fallback must have its own record for the same prompt. HTTP redirects are never followed. OpenRouter backup providers are disabled. Provider-internal routing may vary. If no eligible route remains the command stops.
+
+The adapters target [OpenRouter chat](https://openrouter.ai/docs/api/api-reference/chat/send-chat-completion-request), [NVIDIA NIM chat](https://docs.api.nvidia.com/nim/reference/llm-apis), [Groq chat](https://console.groq.com/docs/api-reference) and [Gemini generateContent](https://ai.google.dev/api/generate-content). See also [OpenRouter provider routing](https://openrouter.ai/docs/guides/routing/provider-selection). Individual models may lack the expected response capabilities. The caller must validate a route before relying on it.
+
 ## Selection and failure handling
 
 Filter by data permission, free eligibility, allowed models, required features, context fit and budget, in that order. Try eligible routes in configured order. Normalize structured responses and validate against task schemas. Separate provider retries from the three implementation attempts.
@@ -35,6 +62,8 @@ Filter by data permission, free eligibility, allowed models, required features, 
 
 P2 starting limits per run are 12 outbound requests including retries, 60,000 total estimated input plus reserved output tokens and 5 minutes of model time. Reserve before sending, reconcile reported usage afterward and retain the reservation if usage is unknown. These are application limits, separate from provider quotas.
 
-## P2 test plan
+## Contract tests
 
-Implement a fake adapter first. Parameterize the same tests across the four adapters with recorded synthetic responses. Assert zero HTTP calls in offline mode, no paid fallback, no route change without consent, stable errors, bounded retries and scrubbed logs. Live probes are opt-in, use synthetic prompts and run outside CI. Record exact model IDs, plan, date, schema success, latency and usage in [evaluation](Evaluation.md).
+The CLI reserves request bytes plus 2,048 output tokens as a conservative estimate and reconciles valid reported totals. `budget_tokens` includes retained reservations. The 300-second deadline is checked between calls and after responses. A blocking system network operation can overrun this deadline. Response bodies are capped at 128 KiB.
+
+[Offline tests](../tests/cli/test_providers.py) cover provider payloads, authorization, expiry, revoked consent, ordered fallback, timeouts, rate limits and correction attempts. The [proposal suite](../tests/cli/test_proposal.py) connects a mocked provider to the actual validator. Any live probes require separate owner opt-in, synthetic public data and a run outside CI. Record model IDs, plan, date, schema success, latency and usage in [evaluation](Evaluation.md).

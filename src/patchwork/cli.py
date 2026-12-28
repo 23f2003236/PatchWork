@@ -2,10 +2,15 @@
 
 import argparse
 import json
+import os
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
+from .contract import Blocked, digest, strict_json
 from .inventory import InvalidRoot, Inventory, scan
+from .proposal import parse_plan, prepare, preview_patch
+from .providers import Gateway, Replay
 from .ranking import Match, rank, tokens
 
 
@@ -30,9 +35,31 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
         "--top-k", type=int, default=10, metavar="N", help="Match limit, 1–100 (default: 10)"
     )
     inspect.add_argument("--json", action="store_true", help="Write a single JSON report")
+    propose = commands.add_parser(
+        "propose",
+        help="Preview a bounded patch on disposable copies",
+        allow_abbrev=False,
+        description="Propose edits without changing or executing the selected project.",
+    )
+    propose.add_argument("--repo", required=True, metavar="PATH")
+    propose.add_argument("--task", required=True, metavar="TEXT")
+    propose.add_argument(
+        "--file",
+        required=True,
+        action="append",
+        metavar="RELATIVE_PATH",
+        help="Allow an existing Python file (repeat up to three times)",
+    )
+    propose.add_argument("--json", action="store_true")
+    mode = propose.add_mutually_exclusive_group()
+    mode.add_argument("--preview", action="store_true", help="Show redacted context locally")
+    mode.add_argument("--response", type=Path, help="Replay a saved JSON proposal offline")
+    mode.add_argument("--approval", type=Path, help="Opt in to reviewed public-demo routes")
     args = parser.parse_args(argv)
     if not args.repo:
-        inspect.error("--repo requires a directory")
+        parser.error("--repo requires a directory")
+    if args.command == "propose":
+        return args
     if not 1 <= args.top_k <= 100:
         inspect.error("--top-k must be between 1 and 100")
     args.terms = tokens(args.query or "")
@@ -69,9 +96,89 @@ def render_text(inventory: Inventory, matches: list[Match], queried: bool) -> st
     return "\n".join(lines)
 
 
+def load_input(path: Path) -> str:
+    try:
+        if path.is_symlink() or not path.is_file():
+            raise Blocked("INVALID_INPUT")
+        with path.open("rb") as source:
+            data = source.read(65537)
+        if len(data) > 65536:
+            raise Blocked("INPUT_LIMIT")
+        return data.decode()
+    except (OSError, UnicodeError):
+        raise Blocked("INVALID_INPUT") from None
+
+
+def proposal_report(args) -> dict:
+    root = Path(args.repo)
+    prompt, excerpts = prepare(root, args.task, args.file)
+    if args.preview:
+        return {"status": "PREVIEW", "prompt_sha256": digest(prompt.encode()), "prompt": prompt}
+    if args.response:
+        adapter = Replay(load_input(args.response))
+    else:
+        if not args.approval:
+            raise Blocked("OFFLINE")
+
+        def read_reviews():
+            if args.approval.resolve().is_relative_to(root.resolve()):
+                raise Blocked("APPROVAL_INSIDE_TARGET")
+            reviews = strict_json(load_input(args.approval))
+            if not isinstance(reviews, dict):
+                raise Blocked("INVALID_APPROVAL")
+            return reviews
+
+        adapter = Gateway(os.environ, read_reviews)
+    result = adapter.generate(prompt, lambda text: parse_plan(text, excerpts))
+    patch = preview_patch(result.value, excerpts, root)
+    return {
+        "status": "PROPOSED",
+        "verified": False,
+        "provider": result.provider,
+        "model": result.model,
+        "requests": result.requests,
+        "budget_tokens": result.budget_tokens,
+        "plan": asdict(result.value),
+        **patch,
+    }
+
+
+def propose_command(args) -> int:
+    try:
+        report = proposal_report(args)
+    except Blocked as exc:
+        report = {"status": "BLOCKED", "reason": str(exc)}
+    if args.json:
+        output = json.dumps(report, ensure_ascii=False)
+    elif report["status"] == "BLOCKED":
+        output = f"BLOCKED  {report['reason']}"
+    elif report["status"] == "PREVIEW":
+        output = f"{report['prompt']}\nPrompt SHA-256: {report['prompt_sha256']}"
+    else:
+        plan = report["plan"]
+        output = "\n".join(
+            [
+                f"PROPOSED  {report['provider']}  |  unverified  |  original unchanged",
+                plan["summary"],
+                *[f"  - {c}" for c in plan["criteria"]],
+                *[
+                    f"  {e['path']}:{e['start']}-{e['end']}  {e['reason']}"
+                    for e in plan["edits"]
+                ],
+                "",
+                report["diff"].rstrip("\n"),
+                f"Patch SHA-256: {report['patch_sha256']}",
+            ]
+        )
+    sys.stdout.buffer.write((output + "\n").encode("utf-8", errors="backslashreplace"))
+    return 3 if report["status"] == "BLOCKED" else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     try:
+        if args.command == "propose":
+            return propose_command(args)
         inventory = scan(Path(args.repo))
         matches = rank(inventory.files, args.terms, args.top_k)
         if args.json:
@@ -90,6 +197,6 @@ def main(argv: list[str] | None = None) -> int:
         print(f"patchwork: error: {exc}", file=sys.stderr)
         return 2
     except Exception:  # noqa: BLE001 - The CLI boundary must never expose target data.
-        print("patchwork: error: inspection failed unexpectedly", file=sys.stderr)
+        print("patchwork: error: command failed unexpectedly", file=sys.stderr)
         return 1
     return 0

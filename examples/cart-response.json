@@ -1,0 +1,14 @@
+{
+  "summary": "The total adds quantity to unit price instead of multiplying them.",
+  "criteria": ["Three items priced at 12 cost 36.", "Zero items cost zero."],
+  "edits": [
+    {
+      "path": "pricing.py",
+      "start": 3,
+      "end": 3,
+      "before": "    return unit_price + quantity",
+      "after": "    return unit_price * quantity",
+      "reason": "Each unit contributes its full price."
+    }
+  ]
+}
