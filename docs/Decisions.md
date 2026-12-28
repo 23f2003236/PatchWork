@@ -1,0 +1,18 @@
+# Decision record
+
+These are accepted design defaults for the initial roadmap. Supersede a decision with a new ID, the evidence that changed it and links to affected contracts.
+
+| ID | Choice and rationale | Cost and revisit trigger |
+| --- | --- | --- |
+| D01 | Prove local Python inspection before building a dashboard. This isolates search quality from provider availability. | GitHub users wait until P5. Revisit once the P1 acceptance matrix passes. |
+| D02 | Use AST and transparent term scoring first. Keep raw code out of reports. | Misses synonyms and dynamic dispatch. Measure localization misses before adding embeddings or pgvector. |
+| D03 | Separate model reasoning from deterministic side effects. Start with one model-driven loop. Compare specialized roles on identical tasks. | More contracts and fixtures. Add parallelism only when measured gains justify calls and complexity. |
+| D04 | Support four opt-in, free-only providers with offline defaults. Selection depends on cost eligibility, privacy, capability and remaining budget. | Some runs block. Revisit route eligibility whenever provider terms or account settings change. |
+| D05 | Deliver a versioned handoff through GitHub Actions on main. Defer service deployments until a runnable artifact and target exist. | The bundle has no live application. Add product gates as each component becomes testable. |
+
+## Decisions still open
+
+- Choose a packaging backend during P1-01 and pin development tools then.
+- Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.
+- Choose runner isolation for untrusted public projects before offering hosted execution. Local demo fixtures come first.
+- Choose hosting, retention periods, project license and release policy with the owner before distribution beyond this repository.

@@ -1,0 +1,35 @@
+# Local credentials and machine-specific settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials*.json
+.patchwork/
+.codex/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Python and tooling
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage*
+htmlcov/
+node_modules/
+dist/
+build/
+*.log
+*.sqlite*
+artifacts/
+workspaces/
