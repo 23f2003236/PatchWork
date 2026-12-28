@@ -2,7 +2,7 @@ name: PATCHWORK CI and delivery
 
 on:
   push:
-    branches: [main, 'phase-1/**', 'phase-2/**']
+    branches: [main, 'phase-1/**', 'phase-2/**', 'phase-3/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -63,9 +63,26 @@ jobs:
       - name: Preview offline patch
         run: patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py --response examples/cart-response.json --json
 
+  sandbox:
+    name: Docker isolation and repair
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --no-deps .
+      - name: Build pinned runner from the isolated context
+        run: docker build --tag patchwork-checks:0.3 sandbox
+      - name: Verify isolation, timeout cleanup and bounded repairs
+        run: python -m unittest discover -s tests/docker -v
+
   deliver:
     name: Deliver verified handoff
-    needs: [check, inspect]
+    needs: [check, inspect, sandbox]
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 8

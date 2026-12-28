@@ -99,7 +99,9 @@ def source_lines(data: bytes) -> tuple[list[str], str]:
     return normalized[:-1].split("\n"), newline
 
 
-def prepare(root: Path, task: str, paths: list[str]) -> tuple[str, dict[str, Excerpt]]:
+def prepare(
+    root: Path, task: str, paths: list[str], *, snapshot: dict[str, bytes] | None = None
+) -> tuple[str, dict[str, Excerpt]]:
     if not tokens(task) or len(task) > 1000 or SENSITIVE.search(task):
         raise Blocked("INVALID_TASK")
     if (
@@ -109,7 +111,7 @@ def prepare(root: Path, task: str, paths: list[str]) -> tuple[str, dict[str, Exc
     ):
         raise Blocked("INVALID_SCOPE")
     sources = dict.fromkeys(paths, b"")
-    inventory = scan(root, capture=sources)
+    inventory = scan(root, capture=sources, snapshot=snapshot)
     indexed = {file["path"]: file for file in inventory.files if not file["is_test"]}
     excerpts = {}
     fragments = []
@@ -217,7 +219,13 @@ def parse_plan(text: str, excerpts: dict[str, Excerpt]) -> Plan:
     return Plan(_text(obj["summary"]), tuple(_text(c) for c in criteria), tuple(checked))
 
 
-def preview_patch(plan: Plan, excerpts: dict[str, Excerpt], root: Path) -> dict:
+def preview_patch(
+    plan: Plan,
+    excerpts: dict[str, Excerpt],
+    root: Path,
+    *,
+    patched: dict[str, bytes] | None = None,
+) -> dict:
     """Apply validated edits only to flat, server-named disposable copies."""
     base = {name: digest(item.original) for name, item in excerpts.items()}
     diff = []
@@ -243,6 +251,8 @@ def preview_patch(plan: Plan, excerpts: dict[str, Excerpt], root: Path) -> dict:
             except (SyntaxError, ValueError, RecursionError, OverflowError):
                 raise Blocked("INVALID_SYNTAX") from None
             copy.write_bytes(changed)
+            if patched is not None:
+                patched[name] = changed
             diff.extend(
                 difflib.unified_diff(
                     data.decode().splitlines(keepends=True),

@@ -28,6 +28,11 @@ FILES = (
     "docs/Phase2.md", "examples/cart/pricing.py", "examples/cart-response.json",
     "src/patchwork/contract.py", "src/patchwork/proposal.py", "src/patchwork/providers.py",
     "tests/cli/test_proposal.py", "tests/cli/test_providers.py",
+    "docs/Phase3.md", "examples/cart-first.json", "examples/cart-regression.py",
+    "examples/cart/tests/test_pricing.py", "src/patchwork/sandbox.py",
+    "src/patchwork/verification.py", "tests/cli/test_sandbox.py", "tests/cli/test_verification.py",
+    "tests/docker/test_runner.py", "sandbox/Dockerfile", "sandbox/.dockerignore",
+    "sandbox/requirements.txt", "sandbox/runner.py",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",

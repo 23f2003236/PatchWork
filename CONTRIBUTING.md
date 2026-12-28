@@ -4,12 +4,12 @@ Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a cle
 
 ## Install the CLI
 
-Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 2 branch before installation.
+Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 3 branch before installation.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-2/propose
+git switch phase-3/verify
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -47,7 +47,16 @@ python scripts/handoff.py build
 python scripts/handoff.py verify
 ```
 
-See [delivery](docs/Delivery.md) for CI triggers and outputs.
+## Docker integration
+
+For Phase 3 changes run the separate container suite on a trusted Docker Linux engine with cgroup v2. Build only from the tracked `sandbox` directory. The tests execute controlled fixtures in containers and include a deliberate timeout. Never run the fixture tests directly on the host.
+
+```sh
+docker build --tag patchwork-checks:0.3 sandbox
+python -m unittest discover -s tests/docker -v
+```
+
+See [verification](docs/Phase3.md) for the demo and [delivery](docs/Delivery.md) for CI triggers and outputs.
 
 ## Review checklist
 

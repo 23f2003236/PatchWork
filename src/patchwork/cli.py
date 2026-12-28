@@ -12,6 +12,8 @@ from .inventory import InvalidRoot, Inventory, scan
 from .proposal import parse_plan, prepare, preview_patch
 from .providers import Gateway, Replay
 from .ranking import Match, rank, tokens
+from .sandbox import DockerRunner
+from .verification import verify
 
 
 def arguments(argv: list[str] | None) -> argparse.Namespace:
@@ -55,10 +57,44 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     mode.add_argument("--preview", action="store_true", help="Show redacted context locally")
     mode.add_argument("--response", type=Path, help="Replay a saved JSON proposal offline")
     mode.add_argument("--approval", type=Path, help="Opt in to reviewed public-demo routes")
+    check = commands.add_parser(
+        "verify",
+        help="Verify an owned Python fixture in restricted Docker jobs",
+        description="Execute checks only on authorized, owned fixtures using the prebuilt Linux runner.",
+        allow_abbrev=False,
+    )
+    check.add_argument("--repo", required=True)
+    check.add_argument("--task", required=True)
+    check.add_argument(
+        "--file", required=True, action="append", help="Allowed path from the proposal"
+    )
+    check.add_argument(
+        "--proposal", required=True, type=Path, help="Phase 2 JSON report or offline response"
+    )
+    check.add_argument(
+        "--regression",
+        required=True,
+        type=Path,
+        help="Single independent pytest case outside the repo",
+    )
+    check.add_argument(
+        "--expect", required=True, help="Exact assertion message required on base"
+    )
+    check.add_argument(
+        "--repair",
+        action="append",
+        type=Path,
+        default=[],
+        help="Offline replacement response, up to two",
+    )
+    check.add_argument("--mypy", action="store_true", help="Require the isolated mypy check")
+    check.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
     if not args.repo:
         parser.error("--repo requires a directory")
-    if args.command == "propose":
+    if args.command == "verify" and len(args.repair) > 2:
+        check.error("at most two repair responses")
+    if args.command in {"propose", "verify"}:
         return args
     if not 1 <= args.top_k <= 100:
         inspect.error("--top-k must be between 1 and 100")
@@ -174,9 +210,50 @@ def propose_command(args) -> int:
     return 3 if report["status"] == "BLOCKED" else 0
 
 
+def verify_command(args) -> int:
+    try:
+        report = verify(
+            Path(args.repo),
+            args.task,
+            args.file,
+            args.regression,
+            args.expect,
+            load_input(args.proposal),
+            repairs=[load_input(path) for path in args.repair],
+            mypy=args.mypy,
+            runner=DockerRunner(),
+        )
+    except Blocked as exc:
+        report = {"status": "BLOCKED", "reason": str(exc), "verified": False}
+    if args.json:
+        output = json.dumps(report, ensure_ascii=False)
+    else:
+
+        def outcomes(records):
+            return "  ".join(
+                f"{row['check']}={row['outcome']}"
+                + (f" [{row['file']}:{row['line']}]" if "file" in row else "")
+                for row in records
+            )
+
+        lines = [report["status"] + "  " + report.get("reason", "original unchanged")]
+        if report.get("baseline"):
+            lines.append("Base       " + outcomes(report["baseline"]))
+        for attempt in report.get("attempts", []):
+            detail = outcomes(attempt["checks"]) or attempt.get("failure", "rejected")
+            lines.append(f"Attempt {attempt['number']}  {detail}  ({attempt['source']})")
+        if report["verified"]:
+            lines.append(report["candidate"]["diff"].rstrip("\n"))
+        output = "\n".join(lines)
+    sys.stdout.buffer.write((output + "\n").encode("utf-8", errors="backslashreplace"))
+    return 0 if report["verified"] else 3
+
+
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     try:
+        if args.command == "verify":
+            return verify_command(args)
         if args.command == "propose":
             return propose_command(args)
         inventory = scan(Path(args.repo))

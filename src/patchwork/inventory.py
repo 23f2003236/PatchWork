@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from .analysis import Module, SourceError, parse_module
+from .contract import Blocked
 
 EXCLUDED = {"__pycache__", "venv", "node_modules", "dist", "build", "site-packages"}
 
@@ -61,7 +62,11 @@ def _children(
 
 
 def scan(
-    directory: Path, limits: Limits = DEFAULT_LIMITS, *, capture: dict[str, bytes] | None = None
+    directory: Path,
+    limits: Limits = DEFAULT_LIMITS,
+    *,
+    capture: dict[str, bytes] | None = None,
+    snapshot: dict[str, bytes] | None = None,
 ) -> Inventory:
     """Optionally keep exact parsed bytes for preselected paths only."""
     result = Inventory()
@@ -106,6 +111,10 @@ def scan(
                 if len(data) != size or os.fstat(stream.fileno()).st_size != size:
                     raise SourceError("io_error")
             result.files.append(parse_module(relative, data))
+            if snapshot is not None:
+                if len(snapshot) >= 128 or consumed > 2 * 1024 * 1024:
+                    raise Blocked("SNAPSHOT_LIMIT")
+                snapshot[relative] = data
             if capture is not None and relative in capture:
                 capture[relative] = data
         except SourceError as error:
@@ -114,4 +123,6 @@ def scan(
             result.warnings.append({"path": relative.rstrip("/"), "code": "io_error"})
 
     result.warnings.sort(key=lambda warning: (warning["path"], warning["code"]))
+    if snapshot is not None and (result.truncated or result.warnings):
+        raise Blocked("INCOMPLETE_SNAPSHOT")
     return result

@@ -1,0 +1,12 @@
+{
+  "summary": "Try subtracting the quantity to demonstrate a failed candidate.",
+  "criteria": ["Three items priced at 12 cost 36.", "Zero items cost zero."],
+  "edits": [{
+    "path": "pricing.py",
+    "start": 3,
+    "end": 3,
+    "before": "    return unit_price + quantity",
+    "after": "    return unit_price - quantity",
+    "reason": "Intentionally incorrect proposal for the repair demonstration."
+  }]
+}

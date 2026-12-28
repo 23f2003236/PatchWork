@@ -19,6 +19,14 @@ The caller chooses the editable paths. The model proposes exact line replacement
 
 Use standard-library HTTPS for the four fixed adapters and inject a fake transport in tests. Live mode requires explicit per-prompt, per-key and per-route review. This allows offline development while retaining manual responsibility for current billing and public-data permission. See [provider policy](Providers.md).
 
+## D09 · Independent Docker checks
+
+Only the trusted runner image receives dependencies. Each check gets a fresh, bounded Python snapshot over stdin. Requiring cgroup v2 and a fixed set of tools limits supported projects. The isolation avoids cross-check filesystem state and keeps the checkout and Docker socket out of the container.
+
+## D10 · Test-guided repair
+
+The controller requires an independent regression with an exact assertion message. It retries simple return operators or accepts offline replacement responses. It starts over from the same bytes and requires the same test identities on every attempt. The three-attempt cap includes rejected edits. Broader model-driven correction would need a separately reviewed data and budget policy.
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

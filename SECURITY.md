@@ -18,7 +18,9 @@ Phase 2 adds [proposal previews](docs/Phase2.md). Only use operator-controlled r
 
 ## Runner boundary
 
-Begin P3 with owned fixtures and pinned, prebuilt dependencies. Use an unprivileged identity, read-only base image, disposable writable scratch space, dropped capabilities, resource and wall-time limits and bounded output. Require a separate host or stronger isolation review before accepting hostile workloads. The Docker daemon is privileged infrastructure. See [Docker Engine security](https://docs.docker.com/engine/security/).
+[Phase 3](docs/Phase3.md) is for reviewed, owned fixtures on a trusted local Linux Docker engine. Build the image only from a trusted checkout. The host has Docker privileges and pins the resolved image ID for each run. The CLI streams the Python snapshot over stdin with no project mount. The entry point checks cgroup limits and isolation before unpacking. Its child receives a minimal environment. No application key, provider request or publisher capability is needed.
+
+Do not run hostile public repositories or unreviewed model output through this local profile. The kernel is shared, a test can affect its own instrumentation and a compromised Docker service can violate assumptions. Require stronger isolation and an independent evidence channel before hosting untrusted workloads. See [Docker Engine security](https://docs.docker.com/engine/security/).
 
 Only the publisher may obtain write access. Restrict the future GitHub App to selected repositories and grant permissions incrementally. Keep its credentials separate from this project's GitHub Actions token. No product workflow may merge or push directly to the default branch.
 

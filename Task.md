@@ -1,8 +1,8 @@
 # Task ledger
 
-- **Current** · Phase 2 on `phase-2/propose`, based on `phase-1/inspect` at `24afe43`. No merge to `main`.
-- **Next** · P3-01 only when the owner starts Phase 3
-- **Product status** · local inspection, replay and reviewed proposal adapters. No target execution or publication.
+- **Current** · Phase 3 on `phase-3/verify`, based on `phase-2/propose` at `80a4eb3`. No merge to `main`.
+- **Next** · P4-01 only when the owner starts Phase 4
+- **Product status** · inspection, proposals, local Docker verification and bounded test-guided repair on owned fixtures. No publishing or live inference during verification.
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
 
@@ -34,11 +34,20 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - [x] P2-04 · Validate typed evidence and edits, reject paths outside the selection, overlapping edits and stale text. Generate the diff on disposable copies and return digests.
 - [x] P2-05 · Add the proposal CLI, example, CI replay, acceptance tests and handoff. Keep live inference disabled and stop before any runner work.
 
+## Phase 3 · Verify and repair
+
+**Scope** · [Verification contract](docs/Phase3.md) covers R3 and the repair budget in R4. Independent review remains in P4.
+
+- [x] P3-01 · Restrict Docker to fixed checks, a pinned local image ID, unprivileged Linux containers and bounded stdin snapshots. Reject unsafe paths and unsupported environments.
+- [x] P3-02 · Bind selected Phase 2 file hashes, validate diff identity, retain independent suite and regression fingerprints and reject incomplete snapshots.
+- [x] P3-03 · Require a clean baseline and an exact regression failure. Run pytest, Ruff and optional mypy on fresh copies. Return structured evidence.
+- [x] P3-04 · Generate bounded operator alternatives after assertion failures, validate offline repairs and stop after three attempts. Verify timeout cleanup and the blocked path.
+- [x] P3-05 · Extend CI, handoff bundle, docs and acceptance tests. Stop before persistent orchestration.
+
 ## Remaining milestones
 
 | Phase | Depends on | Deliverables | Exit evidence |
 | --- | --- | --- | --- |
-| P3 · Verify | P2 | Restricted runner, reproduction, pytest, Ruff, mypy where configured, bounded repairs | Before/after evidence, timeout cleanup, blocked third failure |
 | P4 · Orchestrate | P3 | LangGraph state, durable checkpoints, independent review, offline benchmark runner | Restart without duplicated effects, initial five tasks compared with baseline |
 | P5 · Publish | P4 | GitHub App, scoped install, revision-bound approval and draft creation | Authorized demo PR, duplicate and stale approval tests |
 | P6 · Operate | P5 | FastAPI, PostgreSQL, Redis/Celery, SSE, Vue 3/TypeScript and diff UI | Reconnect timeline, reject a run, cross-user denial, retry after worker loss |
@@ -54,13 +63,20 @@ P4 may use a local durable checkpointer. P5 can exercise approval via the CLI. T
 - Full-size temporary fixtures confirmed deterministic cutoffs. 2,001 small files yielded 2,000 modules. 41 files of 512 KiB yielded 40 modules. Both reports set `truncated`. Rebuilding from the extracted handoff reproduced identical ZIP bytes.
 - [Actions run for d52b368](https://github.com/23f2003236/PatchWork/actions/runs/52277800119) passed all four CLI and handoff jobs on Ubuntu 3.12 and Windows 3.13. Delivery only runs on `main`. Check [workflow history](https://github.com/23f2003236/PatchWork/actions/workflows/handoff.yml) for subsequent commits.
 
-## Latest handoff
+## Phase 2 evidence
 
 - P2-01 through P2-05 implemented in `src/patchwork/`. See `contract.py`, `providers.py`, `proposal.py`, `inventory.py` and `cli.py`. Decisions D07 and D08 document the scope. CI tests installed commands on phase branches. Bundle delivery remains main-only.
 - Built `patchwork-inspect` 0.2.0 with the offline wheel command above and installed in `.venv`. Windows Python 3.13.1 passed the [verification commands](CONTRIBUTING.md). Six handoff tests passed. Of 38 CLI tests, 37 passed, including all 19 new cases, and the Windows symlink case skipped for lack of privilege. Native junction handling passed. Ruff passed for `src` and `tests/cli`. The 40-file archive verified.
 - `patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py --response examples/cart-response.json --json` returns `PROPOSED` with a replacement on line 3, zero requests and `verified: false`. Tests cover LF and CRLF, multiple files, policy stops and cleanup. The target is unchanged.
 - No live keys or model requests were used. Account terms, real quotas and model quality remain unverified. See [branch CI history](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-2%2Fpropose) for hosted results.
-- P3-01 starts with a restricted runner contract and denial tests on owned fixtures. Bind the disposable snapshot to the proposal's base fingerprints. Verify isolation before executing anything. Keep the public GitHub repo and live inference separate from runner credentials.
+
+## Latest handoff
+
+- Phase 3 added `src/patchwork/sandbox.py`, `verification.py`, snapshot capture, a CLI command, the `sandbox/` image and cart fixtures. See [D09 and D10](docs/Decisions.md) and the [verification guide](docs/Phase3.md).
+- Built and installed the 0.3.0 wheel in `.venv`. [Local checks](CONTRIBUTING.md) passed on Windows Python 3.13.1. Six handoff tests passed and 53 files verified. Of 50 CLI tests, 49 passed and local Windows symlink creation skipped for lack of privilege. Ruff checks passed.
+- `docker build --tag patchwork-checks:0.3 sandbox` and `python -m unittest discover -s tests/docker -v` passed all three real Docker integration tests, including timeout removal, isolation, tool failures and exhausted repairs. The [branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-3%2Fverify) adds an Ubuntu Docker job.
+- The cart demo reproduced the intended assertion on the base and failed first proposal. Attempt two generated multiplication and passed regression, both existing tests, Ruff and mypy. Original hashes stayed unchanged. A full Phase 2 JSON replay exposed a missing digest on successful returns. Fixed, regression-tested and verified the saved evidence. No live model was invoked.
+- P4-01 starts with typed workflow state and a restart test covering a completed check. Preserve image, base, candidate, attempts and evidence identities across resume. Keep local verification limited to reviewed fixtures and keep publication disabled.
 
 ## Handoff template
 

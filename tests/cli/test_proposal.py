@@ -52,6 +52,7 @@ class ProposalTests(unittest.TestCase):
         return json.loads(result.stdout)
 
     def test_default_block_preview_and_replay(self):
+        original_tree = {p: p.read_bytes() for p in self.repo.rglob("*") if p.is_file()}
         self.assertEqual(self.command(expected=3), {"status": "BLOCKED", "reason": "OFFLINE"})
         preview = self.command("--preview")
         self.assertEqual(preview["prompt_sha256"], digest(self.prompt.encode()))
@@ -64,7 +65,9 @@ class ProposalTests(unittest.TestCase):
         self.assertEqual(result["patch_sha256"], digest(result["diff"].encode()))
         self.assertIn("+    return unit_price * quantity", result["diff"])
         self.assertEqual((self.repo / "pricing.py").read_bytes(), self.original)
-        self.assertEqual(list(self.repo.iterdir()), [self.repo / "pricing.py"])
+        self.assertEqual(
+            original_tree, {p: p.read_bytes() for p in self.repo.rglob("*") if p.is_file()}
+        )
 
     def test_redaction_and_context_limits(self):
         self.assertNotIn(str(self.repo), self.prompt)

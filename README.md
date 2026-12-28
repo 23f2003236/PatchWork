@@ -6,7 +6,7 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Phase 2 · Propose a patch** — Find relevant modules, preview bounded context and review a candidate diff. The CLI runs offline by default. It applies edits only to temporary copies. Execution, regression checks and PR creation are future milestones.
+**Phase 3 · Verify and repair** — Find relevant modules, preview a bounded patch and test it in disposable Docker jobs. The original checkout stays unchanged. The local repair loop tries at most three candidates. Review, approval and PR creation remain future milestones.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
 
@@ -50,7 +50,25 @@ patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py
 
 The command prints a plan, acceptance criteria, line reference and diff digest. This example uses a synthetic response and makes zero network calls. The original file stays unchanged. A proposal is unverified until tested. Use `--preview` instead of `--response ...` to inspect the context locally. [Proposal guide](docs/Phase2.md)
 
-## What a successful fix will look like
+## Watch a failed candidate recover
+
+Use the included fixture with Docker running in Linux mode. The build fetches pinned tools. Verification is offline. Only run this profile on owned, reviewed fixtures.
+
+```sh
+docker build --tag patchwork-checks:0.3 sandbox
+patchwork verify --repo examples/cart --task "Fix item total" --file pricing.py --proposal examples/cart-first.json --regression examples/cart-regression.py --expect "quantity total" --mypy
+```
+
+```text
+VERIFIED  original unchanged
+Base       pytest=PASS  ruff=PASS  mypy=PASS  regression=EXPECTED_FAILURE [test_patchwork_regression.py:5]
+Attempt 1  regression=FAIL [test_patchwork_regression.py:5]  (replay)
+Attempt 2  regression=PASS  pytest=PASS  ruff=PASS  mypy=PASS  (operator_search)
+```
+
+The first proposal deliberately uses subtraction. After the regression fails, the CLI tries another operator on a fresh snapshot. Multiplication passes the checks. Add `--json` to capture evidence and the diff. Automatic repair covers simple arithmetic and comparisons. Other fixes can use saved replacement responses. [Verification guide](docs/Phase3.md)
+
+## Future login demo
 
 | Evidence | Example for a login failure |
 | --- | --- |
@@ -63,12 +81,13 @@ This is the demo specification. Results will be published after reproducible run
 
 ## Verify this checkout
 
-Run from the project root with the package installed in the active environment. The two test suites run offline.
+Run from the project root with the package installed in the active environment. The Docker integration suite requires the image built above.
 
 ```sh
 python scripts/handoff.py check
 python -m unittest discover -s tests -v
 python -m unittest discover -s tests/cli -v
+python -m unittest discover -s tests/docker -v
 python scripts/handoff.py build
 python scripts/handoff.py verify
 ```
@@ -82,6 +101,7 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | User goals, release criteria and scope | [Product requirements](PRD.md) |
 | Current work, dependencies and completion checks | [Task ledger](Task.md) · [Agent instructions](AGENTS.md) |
 | CLI and ranking rules | [Inspection guide](docs/Phase1.md) |
+| Docker setup, limits and self-correction | [Verification guide](docs/Phase3.md) |
 | Components, agent loop and design decisions | [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) |
 | Persistence, permissions and resumability | [Database](Database.md) · [API contracts](docs/API.md) |
 | Free-tier routing and data controls | [Providers](docs/Providers.md) · [Security](SECURITY.md) |
