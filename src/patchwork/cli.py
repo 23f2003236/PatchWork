@@ -103,6 +103,30 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
         "--pause-after",
         choices=("baseline", "reproduce", "implement", "test", "repair", "review"),
     )
+    publication = commands.add_parser(
+        "publish",
+        parents=[check],
+        add_help=False,
+        allow_abbrev=False,
+        help="Review or publish a completed workflow (offline simulation by default)",
+        description="Inspect, decide or publish a reviewed run. Live GitHub writes require --live and matching approval.",
+    )
+    publication.add_argument("--run-id", required=True)
+    publication.add_argument("--state-dir", type=Path, default=Path(".patchwork"))
+    publication.add_argument(
+        "--action",
+        choices=("preview", "approve", "reject", "cancel", "publish"),
+        default="preview",
+    )
+    publication.add_argument("--revision", help="Full revision digest from the preview")
+    publication.add_argument(
+        "--live", action="store_true", help="Use the configured GitHub App"
+    )
+    publication.add_argument("--github", metavar="OWNER/REPO", help="Explicit live destination")
+    publication.add_argument("--base", help="Existing GitHub branch for a live draft")
+    publication.add_argument(
+        "--prefix", default="", help="Remote subdirectory matching the local snapshot"
+    )
     pilot = commands.add_parser(
         "evaluate", allow_abbrev=False, help="Compare five offline cases in Docker"
     )
@@ -112,8 +136,16 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
         return args
     if not args.repo:
         parser.error("--repo requires a directory")
-    if args.command in {"verify", "workflow"} and len(args.repair) > 2:
+    if args.command in {"verify", "workflow", "publish"} and len(args.repair) > 2:
         check.error("at most two repair responses")
+    if args.command == "publish":
+        if args.live and not (args.github and args.base):
+            publication.error("--live requires both --github and --base")
+        if not args.live and (args.github or args.base or args.prefix):
+            publication.error("remote destination flags require --live")
+        if args.action != "preview" and not args.revision:
+            publication.error("supply --revision from the preview")
+        return args
     if args.command in {"propose", "verify", "workflow"}:
         return args
     if not 1 <= args.top_k <= 100:
@@ -230,6 +262,65 @@ def propose_command(args) -> int:
     return 3 if report["status"] == "BLOCKED" else 0
 
 
+def publication_command(args) -> int:
+    from .publication import publish
+
+    try:
+        root = Path(args.repo)
+        remote = None
+        if args.live:
+            from .github import configured
+
+            remote = configured(args.github, args.base, args.prefix, root)
+        report = publish(
+            root,
+            args.task,
+            args.file,
+            args.regression,
+            args.expect,
+            load_input(args.proposal),
+            repairs=[load_input(path) for path in args.repair],
+            mypy=args.mypy,
+            runner=DockerRunner(),
+            run_id=args.run_id,
+            state_dir=args.state_dir,
+            action=args.action,
+            revision=args.revision,
+            remote=remote,
+        )
+    except Blocked as exc:
+        report = {
+            "status": "BLOCKED",
+            "reason": str(exc),
+            "mode": "live" if args.live else "offline",
+        }
+    except (KeyError, TypeError, ValueError, IndexError, AttributeError):
+        report = {"status": "BLOCKED", "reason": "INVALID_PUBLICATION_DATA"}
+    if args.json:
+        print(json.dumps(report, sort_keys=True))
+    elif report["status"] == "BLOCKED":
+        print("BLOCKED", report["reason"])
+    else:
+        target = report["target"]
+        print(
+            target["mode"].upper(),
+            report["status"],
+            target["repository"],
+            "as",
+            target["actor"],
+        )
+        print("Base", target["base"], target["base_sha"])
+        print("Branch", report["branch"])
+        print("Files", ", ".join(report["files"]))
+        if "diff" in report:
+            print(report["body"])
+            print(report["diff"].encode("ascii", "backslashreplace").decode())
+        print("Revision", report["revision"])
+        if "url" in report:
+            print(report["url"])
+    return 3 if report["status"] == "BLOCKED" else 0
+
+
 def verify_command(args) -> int:
     try:
         execute = verify
@@ -293,6 +384,8 @@ def verify_command(args) -> int:
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     try:
+        if args.command == "publish":
+            return publication_command(args)
         if args.command == "evaluate":
             from .evaluation import evaluate
 

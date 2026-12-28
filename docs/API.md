@@ -1,6 +1,6 @@
 # Service contracts
 
-**Planned for P5–P6** · no HTTP server in Phase 0. [Phase 1](Phase1.md) has a local CLI. Version the future FastAPI surface under `/api/v1`. Use opaque IDs, UTC timestamps and schema-validated JSON. Never trust client-supplied identity or repository ownership.
+**Planned for P6** · [Phase 5](Phase5.md) implements decisions and publication in the local CLI. The routes below describe a future FastAPI service under `/api/v1`. Use opaque IDs, UTC timestamps and schema-validated JSON. Never trust client-supplied identity or repository ownership.
 
 ## Resources
 

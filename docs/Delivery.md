@@ -5,11 +5,11 @@
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
 | PR targeting `main` | Ubuntu with Python 3.12 and Windows with 3.13 | None |
-| Push to `phase-1/**` through `phase-4/**` | Same matrix plus Linux sandbox | None |
+| Push to `phase-1/**` through `phase-5/**` | Same matrix plus Linux sandbox | None |
 | Push to `main` | Same matrix plus Linux sandbox | Upload after all five jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
-The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. CLI jobs install the package with workflow dependencies, run offline tests and smoke-test the installed command. No provider keys or live inference are used.
+The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. CLI jobs install the package and run offline tests, including fake GitHub API contracts. The Linux Docker job also checks the simulated approval and draft replay across processes. No provider credentials, live inference, GitHub App keys or real PRs are used.
 
 ## What is checked
 

@@ -6,7 +6,7 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Phase 4 · Resume and review** — Run Docker checks, recover after a stop and inspect a reviewed candidate. The original checkout stays unchanged. The workflow stops at `WAITING_APPROVAL`. Human approval and GitHub publishing are planned for Phase 5.
+**Phase 5 · Review and publish** — Resume a verified repair, inspect the exact diff and approve, reject or cancel it. The new publisher simulates a draft locally by default. The GitHub App integration has offline contract coverage. An actual GitHub draft remains unverified.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
 
@@ -80,6 +80,16 @@ patchwork evaluate --json
 
 A fresh run needs a unique ID. Keep the private `.patchwork` state outside the target. The second command resumes at repair, then a separate reviewer checks the candidate and its evidence. The last command compares five synthetic tasks against the single-loop baseline using separate acceptance tests. [Recovery guide](docs/Phase4.md) · [Measured results](docs/Evaluation.md)
 
+## Review a draft offline
+
+Use a fresh run created with this version. After the cart workflow reaches `WAITING_APPROVAL`, preview its proposed destination, diff and evidence.
+
+```sh
+patchwork publish --repo examples/cart --task "Fix item total" --file pricing.py --proposal examples/cart-first.json --regression examples/cart-regression.py --expect "quantity total" --run-id cart-demo --action preview
+```
+
+The first preview freezes the destination. Use the returned revision digest for each decision. Approval and draft creation are separate commands. The default result is `SIMULATED`. [Try the full offline demo and read the GitHub App setup](docs/Phase5.md).
+
 ## Future login demo
 
 | Evidence | Example for a login failure |
@@ -115,6 +125,7 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | CLI and ranking rules | [Inspection guide](docs/Phase1.md) |
 | Docker setup, limits and self-correction | [Verification guide](docs/Phase3.md) |
 | LangGraph, checkpoints and review | [Workflow guide](docs/Phase4.md) |
+| Approval, cancellation and draft recovery | [Publication guide](docs/Phase5.md) |
 | Components, agent loop and design decisions | [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) |
 | Persistence, permissions and resumability | [Database](Database.md) · [API contracts](docs/API.md) |
 | Free-tier routing and data controls | [Providers](docs/Providers.md) · [Security](SECURITY.md) |

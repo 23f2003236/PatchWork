@@ -1,4 +1,4 @@
-"""End-to-end checkpoint recovery in three separate CLI processes."""
+"""End-to-end checkpoint recovery and offline publication in separate CLI processes."""
 
 import json
 import sqlite3
@@ -57,6 +57,18 @@ class RestartTests(unittest.TestCase):
             resumed["review"]["patch_sha256"], resumed["candidate"]["patch_sha256"]
         )
         self.assertEqual(resumed, invoke("--resume"))
+        command[3] = "publish"
+        preview = invoke()
+        self.assertEqual(preview["target"]["mode"], "offline")
+        self.assertEqual(preview["evidence_sha256"], resumed["evidence_sha256"])
+        self.assertEqual(preview["diff"], resumed["candidate"]["diff"])
+        command.extend(["--revision", preview["revision"]])
+        self.assertEqual(invoke("--action", "approve")["status"], "APPROVED")
+        published = invoke("--action", "publish")
+        self.assertEqual(published["status"], "SIMULATED")
+        self.assertEqual(published, invoke("--action", "publish"))
+        self.assertTrue(published["url"].startswith("offline://"))
         self.assertEqual(original, (ROOT / "examples/cart/pricing.py").read_bytes())
         with closing(sqlite3.connect(folder / "run-integration.sqlite")) as db:
             self.assertEqual(db.execute("SELECT COUNT(result) FROM effects").fetchone(), (9,))
+            self.assertEqual(db.execute("SELECT COUNT(number) FROM demo").fetchone(), (1,))

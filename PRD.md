@@ -1,7 +1,7 @@
 # Product requirements
 
 - **Owner** · repository maintainer
-- **Stage** · Phase 4 local orchestration, checkpoint recovery, independent static review and five-case offline evaluation on owned Python fixtures
+- **Stage** · Phase 5 local revision-bound decisions and draft simulation. GitHub App integration has offline coverage. The owner deferred a real demonstration.
 - **Primary user** · a developer with a reproducible issue in an authorized Python repository
 
 ## User outcome

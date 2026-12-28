@@ -35,6 +35,14 @@ Use synchronous LangGraph checkpoints with a per-run SQLite writer lock and effe
 
 The loop and graph share verification steps, check order and repair limits. A separate rule-based reviewer examines the graph candidate and evidence. A five-case paired pilot uses fixed responses and hidden examples, so it measures these controls on owned fixtures with no dependence on provider availability. Revisit semantic review and broader claims with held-out cases in P7.
 
+## D13 · Local approval and publication
+
+Use one destination per trusted run. Preview binds the actor, installation, target repository, base commit, scoped Python snapshot, exact output files and reviewed evidence. Authorization lasts 15 minutes and depends on a review at most 24 hours old. The separate publish action rechecks access. Use a selected installation and a single-repository token. The default simulator uses the same decision and publication state machine. A real installation needs a separately authorized demonstration.
+
+## D14 · Recover ambiguous GitHub writes
+
+Commit intent before each group of remote effects. Reserve a deterministic branch and create it only once. Reconcile an interrupted branch or draft using the recorded commit and revision marker. A missing response may require manual recovery. This favors preventing duplicate submissions over silently retrying an ambiguous operation. See [recovery cases](Phase5.md).
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

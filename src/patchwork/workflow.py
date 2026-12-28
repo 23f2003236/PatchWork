@@ -17,7 +17,7 @@ from .review import review
 from .verification import Verification, fingerprint
 
 STAGES = ("baseline", "reproduce", "implement", "test", "repair", "review")
-VERSION = "0.4.0"
+VERSION = "0.5.0"
 
 
 def implementation_id() -> str:
@@ -176,7 +176,8 @@ def workflow(session, saver, pause_after):
     )
 
 
-def orchestrate(
+@contextmanager
+def execution(
     root: Path,
     task: str,
     paths: list[str],
@@ -191,7 +192,8 @@ def orchestrate(
     state_dir: Path,
     resume: bool = False,
     pause_after: str | None = None,
-) -> dict:
+    completed_only: bool = False,
+):
     session = Verification(
         root,
         task,
@@ -233,6 +235,8 @@ def orchestrate(
         elif resume:
             raise Blocked("RUN_NOT_FOUND")
         if not saved.values or saved.next:
+            if completed_only:
+                raise Blocked("WORKFLOW_INCOMPLETE")
             start = {**session.start(), "binding": binding, "timeline": [], "review": {}}
             graph.invoke(None if resume else start, config, durability="sync")
             saved = graph.get_state(config)
@@ -250,4 +254,23 @@ def orchestrate(
         )
         del report["evidence_sha256"]
         report["evidence_sha256"] = identity(report)
+        if report["status"] == "WAITING_APPROVAL":
+            # Bind the review to its original report before any later decision can read it.
+            with conn:
+                conn.execute(
+                    "CREATE TABLE IF NOT EXISTS receipt (id INTEGER PRIMARY KEY CHECK(id=1), evidence TEXT NOT NULL, recorded_at INTEGER NOT NULL)"
+                )
+                if not completed_only:
+                    conn.execute(
+                        "INSERT OR IGNORE INTO receipt VALUES (1, ?, unixepoch())",
+                        (report["evidence_sha256"],),
+                    )
+                receipt = conn.execute("SELECT evidence FROM receipt WHERE id=1").fetchone()
+                if receipt != (report["evidence_sha256"],):
+                    raise Blocked("INVALID_REVIEW")
+        yield report, session, conn
+
+
+def orchestrate(*args, **kwargs) -> dict:
+    with execution(*args, **kwargs) as (report, _, _):
         return report

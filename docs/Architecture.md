@@ -1,12 +1,15 @@
 # Architecture and workflow
 
-**Local implementation** · [Phase 1](Phase1.md) inspects Python, [Phase 2](Phase2.md) validates proposals and [Phase 3](Phase3.md) checks disposable snapshots. [Phase 4](Phase4.md) adds a LangGraph workflow, synchronous SQLite checkpoints, independent static review and a [paired pilot](Evaluation.md). The service, queue, human approval and GitHub publisher in the diagram remain planned.
+**Local implementation** · [Phase 1](Phase1.md) inspects Python, [Phase 2](Phase2.md) validates proposals and [Phase 3](Phase3.md) checks disposable snapshots. [Phase 4](Phase4.md) adds LangGraph recovery, static review and a [paired pilot](Evaluation.md). [Phase 5](Phase5.md) adds CLI decisions and a draft publisher. GitHub requests use an injected transport in tests. The hosted UI, API, queue and service database remain planned.
 
 ```mermaid
 flowchart LR
     CLI[Local CLI] --> I[Python inspector]
     CLI --> V[Verification controller]
     CLI --> G
+    CLI --> A
+    A --> L
+    P --> L
     G --> L[(Local SQLite)]
     V --> S
     UI[Vue 3 and TypeScript] --> API[FastAPI]
@@ -71,7 +74,7 @@ Any active step may end in `BLOCKED` for a policy, verification or budget stop, 
 
 Use a unique thread per run. Checkpoint only IDs, typed summaries, attempt counters, remaining budgets, current revision and evidence references. Store approval before resuming. Isolate effectful nodes from approval interrupts to handle replay. See [LangGraph interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts).
 
-Locally, the frozen Python snapshot serves as the base. The caller supplies a plan and regression. The graph shares the verification steps with the loop baseline. It persists only summaries and hashes, rebuilding the candidate from matching inputs on restart. A durable check intent with no outcome stops the workflow. Passing review ends this phase at `WAITING_APPROVAL`.
+Locally, the caller supplies a plan and regression. The graph stores a receipt at `WAITING_APPROVAL`. The separate publisher reads that terminal checkpoint without resuming unfinished checks. Under the same exclusive lease it reconstructs the candidate, verifies the receipt and freezes the destination. A maintainer approves one revision. Only a separate publish action may request write access. The simulator and live adapter use separate destination identities. The graph remains a verification record. Publication state lives in SQLite alongside it.
 
 In the planned service, [PostgreSQL](../Database.md) holds authoritative state. Redis transports IDs. Workers verify a lease and state version before updating. On restart reconcile the last durable checkpoint with committed effects before issuing a new request. If a PR response was lost, look up the recorded branch and commit before retrying. Never let a model infer publication success.
 

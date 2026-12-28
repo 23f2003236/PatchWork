@@ -1,6 +1,6 @@
 # Phase 4 · Resume a verified repair
 
-The local workflow runs one reviewed fixture, applies the [Phase 3 gates](Phase3.md) and stops for a human decision. The CLI has no publisher, approval command or model client in this path.
+The local workflow runs one reviewed fixture, applies the [Phase 3 gates](Phase3.md) and stops for a human decision. The [Phase 5 publisher](Phase5.md) can consume this evidence in a separate command.
 
 ## Try a restart
 
@@ -40,4 +40,4 @@ Use a private local `--state-dir` outside the target. It defaults to `.patchwork
 - `RUN_EXISTS` protects against accidental overwrite. `RUN_NOT_FOUND` means there is no saved state for that ID. `RUN_BUSY` means another writer owns the run. Invalid effects or storage errors block progress. Use a trusted local disk and keep enough free space for SQLite journals.
 - Exit 0 covers `PAUSED` and `WAITING_APPROVAL`. Only the latter sets `verified=true`. Exit 3 indicates a block, 2 invalid CLI usage and 1 an unexpected error. Terminal replay needs the original inputs and accessible image. The evidence digest covers sorted JSON before the digest field itself is added. It identifies content without granting authority.
 
-Recovery tests inject interruptions both before and after an effect commit. See the [offline suite](../tests/cli/test_workflow.py) and [durable execution guidance](https://docs.langchain.com/oss/python/langgraph/durable-execution). P5 must verify authorization, current base, patch and evidence again before any GitHub write.
+Recovery tests inject interruptions both before and after an effect commit. See the [offline suite](../tests/cli/test_workflow.py) and [durable execution guidance](https://docs.langchain.com/oss/python/langgraph/durable-execution). Phase 5 adds the original report receipt at review completion. After upgrading the installed source, use a fresh run ID.

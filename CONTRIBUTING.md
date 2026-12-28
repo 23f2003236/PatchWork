@@ -4,12 +4,12 @@ Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a cle
 
 ## Install the CLI
 
-Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 4 branch before installation.
+Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 5 branch before installation.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-4/orchestrate
+git switch phase-5/publish
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -26,7 +26,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 ```
 
-Install the package and check the entry point. Repeat the install after source changes. Setup downloads the pinned build backend, LangGraph, SQLite checkpointer, LangSmith and their dependencies. Offline builds require a populated wheelhouse.
+Install the package and check the entry point. Repeat the install after source changes. Setup downloads the pinned build backend, LangGraph, SQLite checkpointer, LangSmith, PyJWT with cryptography and their dependencies. Offline builds require a populated wheelhouse.
 
 ```sh
 python -m pip install .
@@ -50,7 +50,7 @@ python scripts/handoff.py verify
 
 ## Docker integration
 
-For verification or workflow changes run the separate container suite on a trusted Docker Linux engine with cgroup v2. Build only from the tracked `sandbox` directory. The tests execute controlled fixtures in containers and include a deliberate timeout. Never run the fixture tests directly on the host.
+For verification, workflow or publication changes, run the container suite on a trusted Docker Linux engine with cgroup v2. Build only from the tracked `sandbox` directory. Tests execute controlled fixtures in containers, including a deliberate timeout. Never run the fixture tests directly on the host.
 
 ```sh
 docker build --tag patchwork-checks:0.3 sandbox
@@ -58,7 +58,7 @@ python -m unittest discover -s tests/docker -v
 patchwork evaluate --json
 ```
 
-See [verification](docs/Phase3.md), [restart and review](docs/Phase4.md), [pilot scoring](docs/Evaluation.md) and [CI triggers](docs/Delivery.md).
+The CLI suite exercises GitHub contracts with an injected fake transport. The Docker restart test runs preview, approval, simulated draft creation and replay using the installed CLI. No GitHub App secrets or real draft are required. See [verification](docs/Phase3.md), [restart and review](docs/Phase4.md), [publication](docs/Phase5.md), [pilot scoring](docs/Evaluation.md) and [CI triggers](docs/Delivery.md).
 
 ## Review checklist
 

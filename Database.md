@@ -1,6 +1,8 @@
 # Database design
 
-**Local implementation** · [Phase 4](docs/Phase4.md) uses a SQLite database per run for LangGraph checkpoints and the effect ledger. A second SQLite file holds a writer transaction for the duration of an invocation. The `effects` table stores a unique slot, request digest, nullable result JSON and checksum. A null result is an unresolved operation. The local database has no accounts, credentials, source blobs or publication approvals.
+**Local implementation** · [Phase 4](docs/Phase4.md) uses a SQLite database per run for LangGraph checkpoints and the effect ledger. A second SQLite file holds a writer transaction for the duration of an invocation. The `effects` table stores a unique slot, request digest, nullable result JSON and checksum. A null result is an unresolved operation.
+
+[Phase 5](docs/Phase5.md) adds a singleton `receipt` row with the first verified evidence digest and Unix timestamp. A singleton `publication` row holds the frozen revision, actor and target metadata, decision, timestamps, publication stage, branch, commit and confirmed draft metadata in JSON. Every external operation has a durable pending state before submission. The `demo` table stores only simulated branch, commit and draft number. No private keys, access tokens, source blobs or raw GitHub responses belong in these tables. Protect this local store from untrusted writers.
 
 The PostgreSQL schema below remains a Phase 6 design. It specifies invariants for future migrations.
 

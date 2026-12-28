@@ -1,8 +1,8 @@
 # Task ledger
 
-- **Current** · Phase 4 on `phase-4/orchestrate`, based on `phase-3/verify` at `0a2cfcc`. No merge to `main`.
-- **Next** · P5-01 only when the owner starts Phase 5
-- **Product status** · inspection, bounded proposals, local Docker checks, resumable review and paired offline evaluation. The workflow stops at `WAITING_APPROVAL`.
+- **Current** · Phase 5 on `phase-5/publish` from `phase-4/orchestrate` at `686d599`. No merge to `main`.
+- **Next** · P5-06 is deferred by owner choice. Keep the demo offline until explicitly authorized.
+- **Product status** · The CLI can preview, approve, reject, cancel and simulate a draft. GitHub App integration is implemented and tested against fake responses. A live draft remains unverified.
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
 
@@ -54,15 +54,25 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - [x] P4-04 · Preflight five fixtures, run both strategies and score hidden acceptance separately. Record counts and limitations.
 - [x] P4-05 · Test restart across CLI processes, update the handoff and include the workflow and pilot in CI.
 
+## Phase 5 · Publish
+
+**Scope** · [Approval and draft contract](docs/Phase5.md) covers R6 and R7. The owner selected an offline demo and deferred live installation.
+
+- [x] P5-01 · Bind approval to the checked revision, maintainer, installation, destination, base, output files and original evidence receipt.
+- [x] P5-02 · Implement GitHub App signing, single-repository tokens, active role checks and scoped snapshot comparison with fake HTTP tests.
+- [x] P5-03 · Require separate preview, decision and publish actions. Reject changed inputs, expired approvals, cancellation and conflicting decisions.
+- [x] P5-04 · Journal commit, branch and draft intents. Reconcile lost replies and prevent duplicate submissions. Verify the confirmed draft identity.
+- [x] P5-05 · Run an offline CLI demo through Docker and SQLite replay. Extend CI, docs and the portable handoff.
+- [ ] P5-06 · Deferred live acceptance. With the owner's authorization, configure a selected installation on an owned demo repo. Verify the exact target and revision with the owner before publishing a single draft. Record its URL and verify replay without merging.
+
 ## Remaining milestones
 
 | Phase | Depends on | Deliverables | Exit evidence |
 | --- | --- | --- | --- |
-| P5 · Publish | P4 | GitHub App, scoped install, revision-bound approval and draft creation | Authorized demo PR, duplicate and stale approval tests |
 | P6 · Operate | P5 | FastAPI, PostgreSQL, Redis/Celery, SSE, Vue 3/TypeScript and diff UI | Reconnect timeline, reject a run, cross-user denial, retry after worker loss |
 | P7 · Evaluate | P6 | 30-task benchmark, docs, threat review, demo and product delivery plan | Publish raw counts, limitations and evidence for both PRD scenarios |
 
-P5 can exercise approval via the CLI. The service and database rollout follows in P6. Split each row into testable IDs as its phase opens.
+The service and database rollout follows in P6. Split each row into testable IDs as its phase opens.
 
 ## Phase 1 evidence
 
@@ -86,12 +96,18 @@ P5 can exercise approval via the CLI. The service and database rollout follows i
 - `docker build --tag patchwork-checks:0.3 sandbox` and `python -m unittest discover -s tests/docker -v` passed all three real Docker integration tests, including timeout removal, isolation, tool failures and exhausted repairs. The [branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-3%2Fverify) adds an Ubuntu Docker job.
 - The cart demo reproduced the intended assertion on the base and failed first proposal. Attempt two generated multiplication and passed regression, both existing tests, Ruff and mypy. Original hashes stayed unchanged. A full Phase 2 JSON replay exposed a missing digest on successful returns. Fixed, regression-tested and verified the saved evidence. No live model was invoked.
 
-## Latest handoff
+## Phase 4 evidence
 
 - P4-01 through P4-05 added `workflow.py`, `review.py`, `evaluation.py` and `pilot.py` in `src/patchwork/`, shared verification steps, CLI commands, tests and delivery changes. Read [D11 and D12](docs/Decisions.md) and the [recovery contract](docs/Phase4.md).
 - Installed the 0.4.0 wheel on Windows Python 3.13.1. Dependency checks and Ruff passed. [Local checks](CONTRIBUTING.md) covered six handoff tests and 61 bundled files. Of 62 CLI tests, 61 passed and the Windows symlink privilege test skipped. Four real Docker integration tests passed, including three independent CLI processes and nine recorded effects. Simulated interruptions verified committed results are reused and unknown outcomes stop.
 - [Offline pilot](docs/Evaluation.md) completed ten scheduled runs with no exclusions. Hidden successes were 3/5 for the loop and 4/5 for the graph. Each hit one attempt limit. No model calls, publication or human approval. The [branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-4%2Forchestrate) checks both platforms and reruns the pilot on Ubuntu.
-- P5-01 starts with fake-transport tests for approval bound to the actor, repository, base, patch and evidence. Reject changed and duplicate submissions before any external write. No GitHub App installation or real draft is part of P4.
+
+## Latest handoff
+
+- Phase 5 added `src/patchwork/github.py`, `publication.py`, a receipt in `workflow.py`, the `publish` CLI, fake transport and decision suites, and cross-process Docker simulation. See [D13 and D14](docs/Decisions.md) and the [offline walkthrough](docs/Phase5.md). Fresh workflow IDs are required after an upgrade.
+- Installed 0.5.0 on Windows Python 3.13.1. Dependency and Ruff checks passed. Of 83 CLI tests, 82 passed with one Windows symlink privilege skip. Four Docker integration tests passed. The cart test confirmed the same simulated draft on replay, one demo record and nine original Docker effects. No live App token, model call, PR or merge was used.
+- Six handoff tests passed. The archive built and verified all 66 files. The five-case Docker pilot completed all ten runs with 4/5 graph and 3/5 loop successes. The local `dist/phase5-demo.json` contains the simulated preview, approval, result and replay comparison. Keep it out of Git.
+- The [Phase 5 branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-5%2Fpublish) runs the offline suites and pilot. Delivery remains main-only. P5-06 needs explicit live authorization and a selected installation. A Git push for CI does not authorize the product to publish drafts.
 
 ## Handoff template
 

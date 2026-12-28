@@ -24,7 +24,9 @@ Do not run hostile public repositories or unreviewed model output through this l
 
 [Local workflow state](docs/Phase4.md) requires a trusted, private directory outside the inspected tree. Never deserialize a third-party checkpoint or share SQLite files. State includes diagnostic paths and digests. CLI reports can include the full diff. Keep both out of Git and Actions artifacts. A reviewer passing a revision grants no GitHub capability.
 
-Only the publisher may obtain write access. Restrict the future GitHub App to selected repositories and grant permissions incrementally. Keep its credentials separate from this project's GitHub Actions token. No product workflow may merge or push directly to the default branch.
+Only the [publisher](docs/Phase5.md) may obtain GitHub write access. It requires an explicit live destination, selected installation, authenticated maintainer and matching approval. Keep the App PEM outside the inspected tree and checkout, and keep user tokens out of CLI arguments, CI and logs. Local state is private and trusted. Anyone controlling the host and its credentials can impersonate a local decision. A multi-user service needs separate authentication and protected decision storage.
+
+The publisher creates a new branch and an open draft only. Never merge or push directly to a default branch. A branch push or PR can trigger downstream automation. Review the destination's workflows before live use. No live App installation has been exercised in the Phase 5 demo.
 
 ## Handling secrets and incidents
 

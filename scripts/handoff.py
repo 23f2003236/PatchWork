@@ -37,6 +37,8 @@ FILES = (
     "src/patchwork/evaluation.py", "src/patchwork/pilot.py",
     "tests/cli/test_workflow.py", "tests/cli/test_evaluation.py",
     "tests/docker/test_workflow_restart.py",
+    "docs/Phase5.md", "src/patchwork/github.py", "src/patchwork/publication.py",
+    "tests/cli/test_github.py", "tests/cli/test_publication.py",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",
