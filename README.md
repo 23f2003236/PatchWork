@@ -6,16 +6,16 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Phase 3 · Verify and repair** — Find relevant modules, preview a bounded patch and test it in disposable Docker jobs. The original checkout stays unchanged. The local repair loop tries at most three candidates. Review, approval and PR creation remain future milestones.
+**Phase 4 · Resume and review** — Run Docker checks, recover after a stop and inspect a reviewed candidate. The original checkout stays unchanged. The workflow stops at `WAITING_APPROVAL`. Human approval and GitHub publishing are planned for Phase 5.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
 
 ## Try it on the included example
 
-Use Python 3.12+ in an activated virtual environment from this checkout. [Setup instructions](CONTRIBUTING.md) include PowerShell and POSIX commands. Installation may fetch the pinned build backend. Inspection runs offline with no third-party dependencies or API keys.
+Use Python 3.12+ in an activated virtual environment. [Setup instructions](CONTRIBUTING.md) include PowerShell and POSIX commands. Installation downloads the build backend and workflow dependencies. The examples run offline without provider keys.
 
 ```sh
-python -m pip install --no-deps .
+python -m pip install .
 patchwork inspect --repo examples/login --query "login auth"
 ```
 
@@ -68,6 +68,18 @@ Attempt 2  regression=PASS  pytest=PASS  ruff=PASS  mypy=PASS  (operator_search)
 
 The first proposal deliberately uses subtraction. After the regression fails, the CLI tries another operator on a fresh snapshot. Multiplication passes the checks. Add `--json` to capture evidence and the diff. Automatic repair covers simple arithmetic and comparisons. Other fixes can use saved replacement responses. [Verification guide](docs/Phase3.md)
 
+## Pause, resume and compare
+
+With the same Docker image, pause after the first candidate check. Restart from a new terminal with the same environment and working directory.
+
+```sh
+patchwork workflow --repo examples/cart --task "Fix item total" --file pricing.py --proposal examples/cart-first.json --regression examples/cart-regression.py --expect "quantity total" --run-id cart-demo --pause-after test
+patchwork workflow --repo examples/cart --task "Fix item total" --file pricing.py --proposal examples/cart-first.json --regression examples/cart-regression.py --expect "quantity total" --run-id cart-demo --resume
+patchwork evaluate --json
+```
+
+A fresh run needs a unique ID. Keep the private `.patchwork` state outside the target. The second command resumes at repair, then a separate reviewer checks the candidate and its evidence. The last command compares five synthetic tasks against the single-loop baseline using separate acceptance tests. [Recovery guide](docs/Phase4.md) · [Measured results](docs/Evaluation.md)
+
 ## Future login demo
 
 | Evidence | Example for a login failure |
@@ -102,6 +114,7 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | Current work, dependencies and completion checks | [Task ledger](Task.md) · [Agent instructions](AGENTS.md) |
 | CLI and ranking rules | [Inspection guide](docs/Phase1.md) |
 | Docker setup, limits and self-correction | [Verification guide](docs/Phase3.md) |
+| LangGraph, checkpoints and review | [Workflow guide](docs/Phase4.md) |
 | Components, agent loop and design decisions | [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) |
 | Persistence, permissions and resumability | [Database](Database.md) · [API contracts](docs/API.md) |
 | Free-tier routing and data controls | [Providers](docs/Providers.md) · [Security](SECURITY.md) |

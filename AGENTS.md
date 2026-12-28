@@ -21,6 +21,6 @@ This file is the entry point for Codex, Antigravity, OpenCode, Freebuff and huma
 
 ## Prompt for the next chat
 
-> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Architecture.md and docs/Phase3.md. Confirm this checkout contains the verification CLI. Run the suites from CONTRIBUTING.md, including Docker isolation checks. When the owner starts Phase 4, begin with workflow state, checkpoint and resume tests. Keep live inference disabled. Never run target code directly on the host. Update Task.md with evidence and the next step before stopping.
+> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Architecture.md and docs/Phase4.md. Confirm the checkout contains workflow and evaluate. Run the suites from CONTRIBUTING.md, including the Docker restart test. When the owner starts Phase 5, begin with revision-bound approval tests and a fake GitHub transport. Keep live inference disabled. Obtain explicit authorization before any external write. Update Task.md with evidence and the next step before stopping.
 
 If working from an archive, verify its checksum and compare its contents with the latest checkout before continuing. Git history and application secrets are intentionally absent from the archive.

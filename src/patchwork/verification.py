@@ -66,6 +66,230 @@ def load_snapshot(root, task, paths, regression):
     return files, excerpts, test
 
 
+class Verification:
+    """One immutable input snapshot. Both the local loop and graph use these steps."""
+
+    def __init__(
+        self, root, task, paths, regression, expected, initial, *, repairs, mypy, runner
+    ):
+        if (
+            len(repairs) > 2
+            or not re.fullmatch(r"[a-zA-Z0-9_. -]{1,100}", expected)
+            or not expected.strip()
+        ):
+            raise Blocked("INVALID_REQUEST")
+        self.root = root
+        self.files, self.excerpts, self.test = load_snapshot(root, task, paths, regression)
+        self.base = {name: digest(item.original) for name, item in self.excerpts.items()}
+        self.expected = expected
+        self.proposal = strict_json(initial)
+        if not isinstance(self.proposal, dict):
+            raise Blocked("INVALID_PROPOSAL")
+        self.bound = "status" in self.proposal
+        if self.bound:
+            if (
+                self.proposal.get("status") != "PROPOSED"
+                or self.proposal.get("base_sha256") != self.base
+            ):
+                raise Blocked("STALE_PROPOSAL")
+            initial = json.dumps(self.proposal.get("plan"))
+        self.initial = initial
+        self.repairs = repairs
+        self.mypy = mypy
+        self.checks = ["pytest", "ruff"] + (["mypy"] if mypy else [])
+        self.runner = runner
+        self.cache = {}
+        self.identity = {
+            "snapshot_sha256": fingerprint(self.files),
+            "base_sha256": self.base,
+            "regression_sha256": digest(self.test),
+            "expected": expected,
+            "mypy": mypy,
+        }
+
+    def start(self):
+        return {
+            "baseline": [],
+            "attempts": [],
+            "stage": "baseline",
+            "status": "RUNNING",
+            "reason": "",
+        }
+
+    def candidate(self, attempts, number):
+        """Rebuild private edit contents deterministically from the pinned original inputs."""
+        if number in self.cache:
+            return self.cache[number]
+        if number == 1:
+            text = self.initial
+        elif number - 2 < len(self.repairs):
+            text = self.repairs[number - 2]
+        else:
+            previous = self.candidate(attempts, number - 1)[0]
+            seen = {
+                edit.after
+                for index in range(1, number)
+                if attempts[index - 1].get("patch_sha256")
+                for edit in self.candidate(attempts, index)[0].edits
+            }
+            text = operator_repair(previous, seen, attempts[number - 2]["failure"])
+            if text is None:
+                raise Blocked("NO_REPAIR")
+        plan = parse_plan(text, self.excerpts)
+        changed = {}
+        patch = preview_patch(plan, self.excerpts, self.root, patched=changed)
+        if (
+            number == 1
+            and self.bound
+            and any(patch[k] != self.proposal.get(k) for k in ("patch_sha256", "diff"))
+        ):
+            raise Blocked("PATCH_MISMATCH")
+        patched = {**self.files, **changed}
+        attempt = attempts[number - 1]
+        if "patch_sha256" in attempt and (
+            attempt["patch_sha256"] != patch["patch_sha256"]
+            or attempt["snapshot_sha256"] != fingerprint(patched)
+        ):
+            raise Blocked("CANDIDATE_CHANGED")
+        self.cache[number] = plan, patch, patched
+        return self.cache[number]
+
+    def run_check(self, state, name, sources, records):
+        inputs = {**sources, REGRESSION: self.test} if name == "regression" else dict(sources)
+        try:
+            result = self.runner.check(
+                name, inputs, self.expected if name == "regression" else ""
+            )
+        except Blocked as exc:
+            records.append({"check": name, "outcome": str(exc)})
+            raise
+        if state["attempts"]:
+            if name in {"regression", "pytest"}:
+                base = next(row for row in state["baseline"] if row["check"] == name)
+                if result["suite"] != base["suite"]:
+                    records.append(result)
+                    raise Blocked("SUITE_CHANGED")
+            if result["outcome"] == "EXPECTED_FAILURE":
+                result = {**result, "outcome": "FAIL"}
+        records.append(result)
+        return result["outcome"]
+
+    def baseline(self, state):
+        records = state["baseline"]
+        name = self.checks[len(records)]
+        if self.run_check(state, name, self.files, records) != "PASS":
+            raise Blocked("BASELINE_FAILED")
+        return "reproduce" if len(records) == len(self.checks) else "baseline"
+
+    def reproduce(self, state):
+        if (
+            self.run_check(state, "regression", self.files, state["baseline"])
+            != "EXPECTED_FAILURE"
+        ):
+            raise Blocked("NOT_REPRODUCED")
+        return "implement"
+
+    def implement(self, state):
+        attempts = state["attempts"]
+        number = len(attempts) + 1
+        source = (
+            ("proposal" if self.bound else "replay")
+            if number == 1
+            else ("repair_replay" if number - 2 < len(self.repairs) else "operator_search")
+        )
+        attempt = {"number": number, "source": source, "checks": []}
+        attempts.append(attempt)
+        try:
+            _, patch, patched = self.candidate(attempts, number)
+        except Blocked as exc:
+            attempt["failure"] = str(exc)
+            if str(exc) in {
+                "OUT_OF_SCOPE",
+                "SENSITIVE_EDIT",
+                "SENSITIVE_DIFF",
+                "NO_SEPARATE_WORKSPACE",
+                "PATCH_MISMATCH",
+                "CANDIDATE_CHANGED",
+            }:
+                raise
+            return "repair"
+        attempt.update(patch_sha256=patch["patch_sha256"], snapshot_sha256=fingerprint(patched))
+        return "test"
+
+    def test_candidate(self, state):
+        attempts = state["attempts"]
+        attempt = attempts[-1]
+        patched = self.candidate(attempts, len(attempts))[2]
+        checks = ["regression", *self.checks]
+        records = attempt["checks"]
+        name = checks[len(records)]
+        if self.run_check(state, name, patched, records) != "PASS":
+            attempt["failure"] = name.upper() + "_FAILED"
+            return "repair"
+        return "review" if len(records) == len(checks) else "test"
+
+    def repair(self, state):
+        attempts = state["attempts"]
+        number = len(attempts)
+        if number >= 3:
+            raise Blocked("ATTEMPT_LIMIT")
+        if number > len(self.repairs):
+            if not attempts[-1].get("patch_sha256"):
+                raise Blocked("NO_REPAIR")
+            # Check availability without counting an absent proposal as an attempt.
+            seen = {
+                e.after
+                for a in attempts
+                if "patch_sha256" in a
+                for e in self.candidate(attempts, a["number"])[0].edits
+            }
+            if (
+                operator_repair(
+                    self.candidate(attempts, number)[0], seen, attempts[-1]["failure"]
+                )
+                is None
+            ):
+                raise Blocked("NO_REPAIR")
+        return "implement"
+
+    def advance(self, state):
+        steps = {
+            "baseline": self.baseline,
+            "reproduce": self.reproduce,
+            "implement": self.implement,
+            "test": self.test_candidate,
+            "repair": self.repair,
+        }
+        try:
+            state["stage"] = steps[state["stage"]](state)
+        except Blocked as exc:
+            state.update(status="BLOCKED", reason=str(exc), stage="done")
+        except OSError:
+            state.update(status="BLOCKED", reason="WORKSPACE_IO", stage="done")
+
+    def report(self, state):
+        status = state["status"]
+        attempts = state["attempts"]
+        report = {
+            **self.identity,
+            "status": status,
+            "verified": status in {"VERIFIED", "WAITING_APPROVAL"},
+            "baseline": state["baseline"],
+            "attempts": attempts,
+            "image": self.runner.image,
+        }
+        if state["reason"]:
+            report["reason"] = state["reason"]
+        for attempt in reversed(attempts):
+            if "patch_sha256" in attempt:
+                number = attempt["number"]
+                plan, patch, _ = self.candidate(attempts, number)
+                report["candidate"] = {**patch, "plan": asdict(plan), "attempt": number}
+                break
+        report["evidence_sha256"] = digest(json.dumps(report, sort_keys=True).encode())
+        return report
+
+
 def verify(
     root: Path,
     task: str,
@@ -78,123 +302,33 @@ def verify(
     mypy: bool,
     runner: DockerRunner,
 ) -> dict:
-    report = {
-        "status": "BLOCKED",
-        "verified": False,
-        "baseline": [],
-        "attempts": [],
-        "mypy": mypy,
-    }
     try:
-        if (
-            len(repairs) > 2
-            or not re.fullmatch(r"[a-zA-Z0-9_. -]{1,100}", expected)
-            or not expected.strip()
-        ):
-            raise Blocked("INVALID_REQUEST")
-        files, excerpts, test = load_snapshot(root, task, paths, regression)
-        base = {name: digest(item.original) for name, item in excerpts.items()}
-        report.update(
-            snapshot_sha256=fingerprint(files),
-            base_sha256=base,
-            regression_sha256=digest(test),
-            expected=expected,
+        session = Verification(
+            root,
+            task,
+            paths,
+            regression,
+            expected,
+            initial,
+            repairs=repairs,
+            mypy=mypy,
+            runner=runner,
         )
-        proposal = strict_json(initial)
-        if not isinstance(proposal, dict):
-            raise Blocked("INVALID_PROPOSAL")
-        # Accept a complete Phase 2 report or a raw response bound to this invocation.
-        bound = "status" in proposal
-        if bound:
-            if proposal.get("status") != "PROPOSED" or proposal.get("base_sha256") != base:
-                raise Blocked("STALE_PROPOSAL")
-            initial = json.dumps(proposal.get("plan"))
-        checker = ["pytest", "ruff"] + (["mypy"] if mypy else [])
-        baseline = report["baseline"]
-        suite = {}
-
-        def run(name, sources, records):
-            inputs = {**sources, REGRESSION: test} if name == "regression" else dict(sources)
-            try:
-                result = runner.check(name, inputs, expected if name == "regression" else "")
-            except Blocked as exc:
-                records.append({"check": name, "outcome": str(exc)})
-                raise
-            records.append(result)
-            if (
-                name in {"pytest", "regression"}
-                and suite.setdefault(name, result["suite"]) != result["suite"]
-            ):
-                raise Blocked("SUITE_CHANGED")
-            if result["outcome"] == "EXPECTED_FAILURE" and records is not baseline:
-                result["outcome"] = "FAIL"
-            return result["outcome"]
-
-        for name in checker:
-            if run(name, files, baseline) != "PASS":
-                raise Blocked("BASELINE_FAILED")
-        if run("regression", files, baseline) != "EXPECTED_FAILURE":
-            raise Blocked("NOT_REPRODUCED")
-        candidate = initial
-        source = "proposal" if bound else "replay"
-        seen = set()
-        for number in range(1, 4):
-            attempt = {"number": number, "source": source, "checks": []}
-            report["attempts"].append(attempt)
-            plan = None
-            try:
-                plan = parse_plan(candidate, excerpts)
-                changed = {}
-                patch = preview_patch(plan, excerpts, root, patched=changed)
-            except Blocked as exc:
-                failure = str(exc)
-                if failure in {
-                    "OUT_OF_SCOPE",
-                    "SENSITIVE_EDIT",
-                    "SENSITIVE_DIFF",
-                    "NO_SEPARATE_WORKSPACE",
-                }:
-                    attempt["failure"] = failure
-                    raise
-            else:
-                if (
-                    number == 1
-                    and bound
-                    and (
-                        patch["patch_sha256"] != proposal.get("patch_sha256")
-                        or patch["diff"] != proposal.get("diff")
-                    )
-                ):
-                    raise Blocked("PATCH_MISMATCH")
-                seen.update(e.after for e in plan.edits)
-                patched = {**files, **changed}
-                attempt.update(
-                    patch_sha256=patch["patch_sha256"], snapshot_sha256=fingerprint(patched)
-                )
-                report["candidate"] = {**patch, "plan": asdict(plan), "attempt": number}
-                for check in ["regression", *checker]:
-                    if run(check, patched, attempt["checks"]) != "PASS":
-                        failure = check.upper() + "_FAILED"
-                        break
-                else:
-                    report.update(status="VERIFIED", verified=True)
-                    return report
-            attempt["failure"] = failure
-            if number == 3:
-                raise Blocked("ATTEMPT_LIMIT")
-            if number <= len(repairs):
-                candidate = repairs[number - 1]
-                source = "repair_replay"
-            else:
-                candidate = operator_repair(plan, seen, failure) if plan else None
-                if candidate is None:
-                    raise Blocked("NO_REPAIR")
-                source = "operator_search"
-    except Blocked as exc:
-        report["reason"] = str(exc)
-    except OSError:
-        report["reason"] = "WORKSPACE_IO"
-    finally:
-        report["image"] = runner.image
+    except (Blocked, OSError) as exc:
+        report = {
+            "status": "BLOCKED",
+            "verified": False,
+            "baseline": [],
+            "attempts": [],
+            "mypy": mypy,
+            "image": runner.image,
+            "reason": str(exc) if isinstance(exc, Blocked) else "WORKSPACE_IO",
+        }
         report["evidence_sha256"] = digest(json.dumps(report, sort_keys=True).encode())
-    return report
+        return report
+    state = session.start()
+    while state["stage"] not in {"review", "done"}:
+        session.advance(state)
+    if state["stage"] == "review":
+        state["status"] = "VERIFIED"
+    return session.report(state)

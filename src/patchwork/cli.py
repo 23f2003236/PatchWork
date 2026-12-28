@@ -89,12 +89,32 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
     )
     check.add_argument("--mypy", action="store_true", help="Require the isolated mypy check")
     check.add_argument("--json", action="store_true")
+    flow = commands.add_parser(
+        "workflow",
+        parents=[check],
+        add_help=False,
+        allow_abbrev=False,
+        help="Run or resume local verification and independent review",
+    )
+    flow.add_argument("--run-id", required=True)
+    flow.add_argument("--state-dir", type=Path, default=Path(".patchwork"))
+    flow.add_argument("--resume", action="store_true")
+    flow.add_argument(
+        "--pause-after",
+        choices=("baseline", "reproduce", "implement", "test", "repair", "review"),
+    )
+    pilot = commands.add_parser(
+        "evaluate", allow_abbrev=False, help="Compare five offline cases in Docker"
+    )
+    pilot.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
+    if args.command == "evaluate":
+        return args
     if not args.repo:
         parser.error("--repo requires a directory")
-    if args.command == "verify" and len(args.repair) > 2:
+    if args.command in {"verify", "workflow"} and len(args.repair) > 2:
         check.error("at most two repair responses")
-    if args.command in {"propose", "verify"}:
+    if args.command in {"propose", "verify", "workflow"}:
         return args
     if not 1 <= args.top_k <= 100:
         inspect.error("--top-k must be between 1 and 100")
@@ -212,7 +232,19 @@ def propose_command(args) -> int:
 
 def verify_command(args) -> int:
     try:
-        report = verify(
+        execute = verify
+        extra = {}
+        if args.command == "workflow":
+            from .workflow import orchestrate
+
+            execute = orchestrate
+            extra = {
+                "run_id": args.run_id,
+                "state_dir": args.state_dir,
+                "resume": args.resume,
+                "pause_after": args.pause_after,
+            }
+        report = execute(
             Path(args.repo),
             args.task,
             args.file,
@@ -222,6 +254,7 @@ def verify_command(args) -> int:
             repairs=[load_input(path) for path in args.repair],
             mypy=args.mypy,
             runner=DockerRunner(),
+            **extra,
         )
     except Blocked as exc:
         report = {"status": "BLOCKED", "reason": str(exc), "verified": False}
@@ -242,17 +275,39 @@ def verify_command(args) -> int:
         for attempt in report.get("attempts", []):
             detail = outcomes(attempt["checks"]) or attempt.get("failure", "rejected")
             lines.append(f"Attempt {attempt['number']}  {detail}  ({attempt['source']})")
+            for finding in attempt.get("review", {}).get("findings", []):
+                lines.append(
+                    f"  Blocking  {finding['code']}  {finding['path']}:{finding['line']}"
+                )
+        if report.get("run_id"):
+            lines.append(
+                f"Run {report['run_id']}  |  next {report['next']}  |  evidence {report['evidence_sha256']}"
+            )
         if report["verified"]:
             lines.append(report["candidate"]["diff"].rstrip("\n"))
         output = "\n".join(lines)
     sys.stdout.buffer.write((output + "\n").encode("utf-8", errors="backslashreplace"))
-    return 0 if report["verified"] else 3
+    return 0 if report["verified"] or report["status"] == "PAUSED" else 3
 
 
 def main(argv: list[str] | None = None) -> int:
     args = arguments(argv)
     try:
-        if args.command == "verify":
+        if args.command == "evaluate":
+            from .evaluation import evaluate
+
+            report = evaluate(DockerRunner())
+            if args.json:
+                print(json.dumps(report, sort_keys=True))
+            elif report["status"] == "BLOCKED":
+                print("BLOCKED", report["reason"])
+            else:
+                for strategy, metrics in report["metrics"].items():
+                    print(
+                        strategy, metrics["success"], "successful out of", metrics["scheduled"]
+                    )
+            return 0 if report["status"] == "COMPLETE" else 3
+        if args.command in {"verify", "workflow"}:
             return verify_command(args)
         if args.command == "propose":
             return propose_command(args)

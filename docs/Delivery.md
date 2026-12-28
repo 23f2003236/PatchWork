@@ -5,11 +5,11 @@
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
 | PR targeting `main` | Ubuntu with Python 3.12 and Windows with 3.13 | None |
-| Push to `phase-1/**`, `phase-2/**` or `phase-3/**` | Same matrix plus Linux sandbox | None |
+| Push to `phase-1/**` through `phase-4/**` | Same matrix plus Linux sandbox | None |
 | Push to `main` | Same matrix plus Linux sandbox | Upload after all five jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
-The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. Separate CLI jobs install the package, run offline unit and integration tests and smoke-test the installed command on the login fixture. Only package setup may need a build dependency download. No provider keys or live inference are used.
+The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. CLI jobs install the package with workflow dependencies, run offline tests and smoke-test the installed command. No provider keys or live inference are used.
 
 ## What is checked
 
@@ -29,4 +29,4 @@ The workflow requests 14 days of [artifact retention](https://docs.github.com/en
 
 ## Future gates
 
-The Linux Docker job builds a pinned runner image from `sandbox/` and checks actual isolation, timeout cleanup, successful repair and exhausted attempts. It runs alongside the CLI and handoff matrix. Image building needs package and registry access. Test containers run without external networking. Later add migrations, frontend builds and a staging smoke test before hosted deployment.
+The Linux Docker job builds the runner from `sandbox/` and checks isolation, timeout cleanup, repair, exhaustion and cross-process resume. It runs the complete pilot and validates the per-case outcomes. Package and image builds need network access. The fixture containers run offline. Later add migrations, frontend builds and a staging smoke test.

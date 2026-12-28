@@ -4,11 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "patchwork-inspect"
-version = "0.3.0"
+version = "0.4.0"
 description = "Inspect Python repositories and preview bounded fixes on disposable copies"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "langgraph==1.3.6",
+    "langgraph-checkpoint-sqlite==3.2.0",
+    "langsmith==0.18.3",
+]
 
 [project.scripts]
 patchwork = "patchwork.cli:main"

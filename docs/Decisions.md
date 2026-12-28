@@ -27,6 +27,14 @@ Only the trusted runner image receives dependencies. Each check gets a fresh, bo
 
 The controller requires an independent regression with an exact assertion message. It retries simple return operators or accepts offline replacement responses. It starts over from the same bytes and requires the same test identities on every attempt. The three-attempt cap includes rejected edits. Broader model-driven correction would need a separately reviewed data and budget policy.
 
+## D11 · Local recovery
+
+Use synchronous LangGraph checkpoints with a per-run SQLite writer lock and effect journal. Hash the exact inputs and installed source. Reconstruct candidate bytes locally instead of storing code in graph state. A missing outcome after a reserved Docker operation blocks replay. This prioritizes avoiding duplicate execution at the cost of manual recovery for ambiguous crashes. P6 requires a service-level lease and database.
+
+## D12 · Controlled review comparison
+
+The loop and graph share verification steps, check order and repair limits. A separate rule-based reviewer examines the graph candidate and evidence. A five-case paired pilot uses fixed responses and hidden examples, so it measures these controls on owned fixtures with no dependence on provider availability. Revisit semantic review and broader claims with held-out cases in P7.
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

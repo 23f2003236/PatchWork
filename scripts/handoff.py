@@ -33,6 +33,10 @@ FILES = (
     "src/patchwork/verification.py", "tests/cli/test_sandbox.py", "tests/cli/test_verification.py",
     "tests/docker/test_runner.py", "sandbox/Dockerfile", "sandbox/.dockerignore",
     "sandbox/requirements.txt", "sandbox/runner.py",
+    "docs/Phase4.md", "src/patchwork/workflow.py", "src/patchwork/review.py",
+    "src/patchwork/evaluation.py", "src/patchwork/pilot.py",
+    "tests/cli/test_workflow.py", "tests/cli/test_evaluation.py",
+    "tests/docker/test_workflow_restart.py",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",

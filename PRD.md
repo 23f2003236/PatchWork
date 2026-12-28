@@ -1,7 +1,7 @@
 # Product requirements
 
 - **Owner** · repository maintainer
-- **Stage** · Phase 3 verification of controlled Python fixtures
+- **Stage** · Phase 4 local orchestration, checkpoint recovery, independent static review and five-case offline evaluation on owned Python fixtures
 - **Primary user** · a developer with a reproducible issue in an authorized Python repository
 
 ## User outcome

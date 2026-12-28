@@ -22,6 +22,8 @@ Phase 2 adds [proposal previews](docs/Phase2.md). Only use operator-controlled r
 
 Do not run hostile public repositories or unreviewed model output through this local profile. The kernel is shared, a test can affect its own instrumentation and a compromised Docker service can violate assumptions. Require stronger isolation and an independent evidence channel before hosting untrusted workloads. See [Docker Engine security](https://docs.docker.com/engine/security/).
 
+[Local workflow state](docs/Phase4.md) requires a trusted, private directory outside the inspected tree. Never deserialize a third-party checkpoint or share SQLite files. State includes diagnostic paths and digests. CLI reports can include the full diff. Keep both out of Git and Actions artifacts. A reviewer passing a revision grants no GitHub capability.
+
 Only the publisher may obtain write access. Restrict the future GitHub App to selected repositories and grant permissions incrementally. Keep its credentials separate from this project's GitHub Actions token. No product workflow may merge or push directly to the default branch.
 
 ## Handling secrets and incidents

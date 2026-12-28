@@ -1,6 +1,8 @@
 # Database design
 
-**Design only** · P1 has no database. P4 introduces a durable local checkpoint. P6 moves service state into PostgreSQL. This document specifies invariants for future migrations.
+**Local implementation** · [Phase 4](docs/Phase4.md) uses a SQLite database per run for LangGraph checkpoints and the effect ledger. A second SQLite file holds a writer transaction for the duration of an invocation. The `effects` table stores a unique slot, request digest, nullable result JSON and checksum. A null result is an unresolved operation. The local database has no accounts, credentials, source blobs or publication approvals.
+
+The PostgreSQL schema below remains a Phase 6 design. It specifies invariants for future migrations.
 
 ## Relationships
 

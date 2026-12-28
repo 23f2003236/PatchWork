@@ -4,12 +4,12 @@ Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a cle
 
 ## Install the CLI
 
-Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 3 branch before installation.
+Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 4 branch before installation.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-3/verify
+git switch phase-4/orchestrate
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -26,10 +26,11 @@ python3 -m venv .venv
 . .venv/bin/activate
 ```
 
-Install the package and check the entry point. Repeat the install after source changes. The isolated build may fetch `setuptools==80.9.0`. For an offline install with this backend already available in your active environment, add `--no-index --no-build-isolation`.
+Install the package and check the entry point. Repeat the install after source changes. Setup downloads the pinned build backend, LangGraph, SQLite checkpointer, LangSmith and their dependencies. Offline builds require a populated wheelhouse.
 
 ```sh
-python -m pip install --no-deps .
+python -m pip install .
+python -m pip check
 patchwork inspect --help
 patchwork inspect --repo examples/login --query "login auth" --json
 patchwork propose --repo examples/cart --task "Fix item total" --file pricing.py --response examples/cart-response.json --json
@@ -49,14 +50,15 @@ python scripts/handoff.py verify
 
 ## Docker integration
 
-For Phase 3 changes run the separate container suite on a trusted Docker Linux engine with cgroup v2. Build only from the tracked `sandbox` directory. The tests execute controlled fixtures in containers and include a deliberate timeout. Never run the fixture tests directly on the host.
+For verification or workflow changes run the separate container suite on a trusted Docker Linux engine with cgroup v2. Build only from the tracked `sandbox` directory. The tests execute controlled fixtures in containers and include a deliberate timeout. Never run the fixture tests directly on the host.
 
 ```sh
 docker build --tag patchwork-checks:0.3 sandbox
 python -m unittest discover -s tests/docker -v
+patchwork evaluate --json
 ```
 
-See [verification](docs/Phase3.md) for the demo and [delivery](docs/Delivery.md) for CI triggers and outputs.
+See [verification](docs/Phase3.md), [restart and review](docs/Phase4.md), [pilot scoring](docs/Evaluation.md) and [CI triggers](docs/Delivery.md).
 
 ## Review checklist
 
