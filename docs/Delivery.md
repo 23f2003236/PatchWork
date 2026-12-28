@@ -5,11 +5,13 @@
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
 | PR targeting `main` | Ubuntu with Python 3.12 and Windows with 3.13 | None |
-| Push to `phase-1/**` through `phase-5/**` | Same matrix plus Linux sandbox | None |
-| Push to `main` | Same matrix plus Linux sandbox | Upload after all five jobs pass, then download and verify |
+| Push to `phase-1/**` through `phase-6/**` | Same matrix plus Docker, service and Chrome suites | None |
+| Push to `main` | Same checks | Upload after all six jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
 The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. CLI jobs install the package and run offline tests, including fake GitHub API contracts. The Linux Docker job also checks the simulated approval and draft replay across processes. No provider credentials, live inference, GitHub App keys or real PRs are used.
+
+The Phase 6 job installs pinned Python service dependencies, runs npm ci, type-checks and builds Vue, then uses isolated PostgreSQL schemas and Celery queues for service and browser checks. The local-only browser profile runs against the built app in Chrome. The handoff includes source, migration files and the npm lockfile. Service credentials, generated bundles, state files and screenshots stay outside the archive.
 
 ## What is checked
 

@@ -21,6 +21,6 @@ This file is the entry point for Codex, Antigravity, OpenCode, Freebuff and huma
 
 ## Prompt for the next chat
 
-> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Architecture.md and docs/Phase5.md. Confirm this checkout includes the publish CLI. Run the offline suites from CONTRIBUTING.md. The owner deferred live App setup and draft creation. Continue P5-06 only on explicit authorization for a named destination and reviewed revision. If the owner starts Phase 6, read Database.md and docs/API.md first and start with access isolation and migration tests. Keep live inference disabled. Update Task.md with evidence and the next step.
+> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Architecture.md and docs/Phase6.md. Confirm this checkout contains the local service and Vue dashboard. Run the standard suites from CONTRIBUTING.md and the Phase 6 service checks. Owner deferred live GitHub App setup and draft creation. Keep inference and external publication off. When the owner starts Phase 7, read docs/Evaluation.md and define the held-out suite manifest and preflight tests before running experiments. Update Task.md with measured evidence and the next step.
 
 If working from an archive, verify its checksum and compare its contents with the latest checkout before continuing. Git history and application secrets are intentionally absent from the archive.

@@ -1,6 +1,6 @@
 # Architecture and workflow
 
-**Local implementation** · [Phase 1](Phase1.md) inspects Python, [Phase 2](Phase2.md) validates proposals and [Phase 3](Phase3.md) checks disposable snapshots. [Phase 4](Phase4.md) adds LangGraph recovery, static review and a [paired pilot](Evaluation.md). [Phase 5](Phase5.md) adds CLI decisions and a draft publisher. GitHub requests use an injected transport in tests. The hosted UI, API, queue and service database remain planned.
+**Local implementation** · [Inspection](Phase1.md), [proposals](Phase2.md), [Docker checks](Phase3.md), [LangGraph recovery](Phase4.md) and [revision approval](Phase5.md) now feed the [Phase 6 workspace](Phase6.md). The service supports only owned fixtures and a local simulation. A live GitHub publisher is outside this service profile.
 
 ```mermaid
 flowchart LR
@@ -20,10 +20,10 @@ flowchart LR
     G --> I
     G --> M[Provider gateway]
     G --> S[Isolated test runner]
-    G --> DB
+    W --> DB
     G --> R[Evidence and review]
     R --> A{Human approves revision}
-    A -->|Yes| P[GitHub App publisher]
+    A -->|Yes| P[Local draft simulator]
     A -->|No| B[Keep evidence and stop]
 ```
 
@@ -76,6 +76,6 @@ Use a unique thread per run. Checkpoint only IDs, typed summaries, attempt count
 
 Locally, the caller supplies a plan and regression. The graph stores a receipt at `WAITING_APPROVAL`. The separate publisher reads that terminal checkpoint without resuming unfinished checks. Under the same exclusive lease it reconstructs the candidate, verifies the receipt and freezes the destination. A maintainer approves one revision. Only a separate publish action may request write access. The simulator and live adapter use separate destination identities. The graph remains a verification record. Publication state lives in SQLite alongside it.
 
-In the planned service, [PostgreSQL](../Database.md) holds authoritative state. Redis transports IDs. Workers verify a lease and state version before updating. On restart reconcile the last durable checkpoint with committed effects before issuing a new request. If a PR response was lost, look up the recorded branch and commit before retrying. Never let a model infer publication success.
+[PostgreSQL](../Database.md) owns service state. A transactional outbox wakes Celery via Redis with a run ID. The worker checks access and lease ownership, reuses the per-thread SQLite checkpoint and stores private evidence outside PostgreSQL. Polling the ordered event ledger feeds authorized SSE subscribers. A worker can recover after lease expiry. Ambiguous Docker outcomes still stop. The API never supplies arbitrary paths, commands or live credentials to the runner.
 
 [API](API.md) exposes sanitized progress. A review screen must show which checks ran, failed, were skipped or never started, with the base and patch identity visible.

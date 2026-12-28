@@ -28,6 +28,12 @@ Only the [publisher](docs/Phase5.md) may obtain GitHub write access. It requires
 
 The publisher creates a new branch and an open draft only. Never merge or push directly to a default branch. A branch push or PR can trigger downstream automation. Review the destination's workflows before live use. No live App installation has been exercised in the Phase 5 demo.
 
+## Local dashboard
+
+The [Phase 6 launcher](docs/Phase6.md) starts a single-user loopback demo. Any user on the machine who can reach the listener can enter the demo account. Never expose this endpoint through a tunnel or reverse proxy. The HTTP API accepts only server-owned fixtures. The dashboard has no live publishing path. All SSE batches, decisions and worker leases require current grants. Browser writes use a same-origin check and custom request header.
+
+Keep `.patchwork/service.env`, session material, broker state, evidence and PostgreSQL data private. The worker has Docker privileges. Redis carries only IDs over an authenticated local broker. The API and worker share one trusted host. Automated deletion of expired files and production identity management are pending. A PostgreSQL backup alone cannot restore SQLite checkpoints or artifact bytes.
+
 ## Handling secrets and incidents
 
 - Keep real keys in local ignored settings or a secret manager. Never put them in screenshots, issues, prompts, PRs, logs, fixtures or Actions artifacts. [The example](.env.example) must stay blank for every key.

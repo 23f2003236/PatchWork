@@ -6,9 +6,23 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Phase 5 · Review and publish** — Resume a verified repair, inspect the exact diff and approve, reject or cancel it. The new publisher simulates a draft locally by default. The GitHub App integration has offline contract coverage. An actual GitHub draft remains unverified.
+**Phase 6 · Local dashboard** — Queue a Python repair, follow Docker checks in real time and review the diff before deciding. The workspace runs six controlled scenarios with fixed proposals. Approvals produce a local simulation. Live GitHub App setup remains deferred.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
+
+## Open the workspace
+
+Use a Python 3.13 virtual environment, Node 24 and Docker with Linux containers. From a trusted checkout run the commands below.
+
+```sh
+python -m pip install . -r service/requirements.txt
+npm ci --prefix dashboard
+npm run build --prefix dashboard
+docker build --tag patchwork-checks:0.3 sandbox
+python -m service.launch --demo
+```
+
+Visit [Patchwork on localhost](http://127.0.0.1:8765). Open the cart review, inspect the failed first attempt, then compare the corrected Python line. Use Ctrl+K or Cmd+K to search. The local session is for a trusted single-user workstation only. [Startup, permissions and recovery](docs/Phase6.md)
 
 ## Try it on the included example
 
@@ -126,6 +140,7 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | Docker setup, limits and self-correction | [Verification guide](docs/Phase3.md) |
 | LangGraph, checkpoints and review | [Workflow guide](docs/Phase4.md) |
 | Approval, cancellation and draft recovery | [Publication guide](docs/Phase5.md) |
+| Dashboard, Celery and service tests | [Local workspace](docs/Phase6.md) |
 | Components, agent loop and design decisions | [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) |
 | Persistence, permissions and resumability | [Database](Database.md) · [API contracts](docs/API.md) |
 | Free-tier routing and data controls | [Providers](docs/Providers.md) · [Security](SECURITY.md) |

@@ -1,8 +1,8 @@
 # Task ledger
 
-- **Current** · Phase 5 on `phase-5/publish` from `phase-4/orchestrate` at `686d599`. No merge to `main`.
-- **Next** · P5-06 is deferred by owner choice. Keep the demo offline until explicitly authorized.
-- **Product status** · The CLI can preview, approve, reject, cancel and simulate a draft. GitHub App integration is implemented and tested against fake responses. A live draft remains unverified.
+- **Current** · Phase 6 on `phase-6/operate` from `phase-5/publish` at `c3648b6`. No merge to `main`.
+- **Next** · P7-01 only when the owner starts Phase 7. P5-06 remains deferred by owner choice.
+- **Product status** · The local Vue workspace runs owned fixtures through FastAPI, PostgreSQL, Redis, Celery and isolated Docker checks. Decisions remain offline.
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
 
@@ -65,14 +65,23 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - [x] P5-05 · Run an offline CLI demo through Docker and SQLite replay. Extend CI, docs and the portable handoff.
 - [ ] P5-06 · Deferred live acceptance. With the owner's authorization, configure a selected installation on an owned demo repo. Verify the exact target and revision with the owner before publishing a single draft. Record its URL and verify replay without merging.
 
+## Phase 6 · Operate
+
+**Scope** · [Workspace guide](docs/Phase6.md) covers R8, recovery and service access controls.
+
+- [x] P6-01 · Migrate authorization, grants, tasks, runs, events, evidence, approvals and outbox. Verify seeded upgrades and transaction rollback.
+- [x] P6-02 · Implement scoped FastAPI endpoints, idempotency, ordered SSE replay, cancellation, revision-bound decisions and webhook deduplication.
+- [x] P6-03 · Deliver run IDs through Redis and Celery. Recover an expired worker lease from the graph checkpoint. Simulate publication using the Phase 5 journal.
+- [x] P6-04 · Build the responsive Vue workspace with original pixel artwork, metrics, filtering, review queue, live timeline and test evidence.
+- [x] P6-05 · Run Chrome and database integration suites, update delivery checks and package the portable handoff.
+
 ## Remaining milestones
 
 | Phase | Depends on | Deliverables | Exit evidence |
 | --- | --- | --- | --- |
-| P6 · Operate | P5 | FastAPI, PostgreSQL, Redis/Celery, SSE, Vue 3/TypeScript and diff UI | Reconnect timeline, reject a run, cross-user denial, retry after worker loss |
 | P7 · Evaluate | P6 | 30-task benchmark, docs, threat review, demo and product delivery plan | Publish raw counts, limitations and evidence for both PRD scenarios |
 
-The service and database rollout follows in P6. Split each row into testable IDs as its phase opens.
+Split the P7 row into testable IDs when that phase opens.
 
 ## Phase 1 evidence
 
@@ -102,12 +111,19 @@ The service and database rollout follows in P6. Split each row into testable IDs
 - Installed the 0.4.0 wheel on Windows Python 3.13.1. Dependency checks and Ruff passed. [Local checks](CONTRIBUTING.md) covered six handoff tests and 61 bundled files. Of 62 CLI tests, 61 passed and the Windows symlink privilege test skipped. Four real Docker integration tests passed, including three independent CLI processes and nine recorded effects. Simulated interruptions verified committed results are reused and unknown outcomes stop.
 - [Offline pilot](docs/Evaluation.md) completed ten scheduled runs with no exclusions. Hidden successes were 3/5 for the loop and 4/5 for the graph. Each hit one attempt limit. No model calls, publication or human approval. The [branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-4%2Forchestrate) checks both platforms and reruns the pilot on Ubuntu.
 
-## Latest handoff
+## Phase 5 evidence
 
 - Phase 5 added `src/patchwork/github.py`, `publication.py`, a receipt in `workflow.py`, the `publish` CLI, fake transport and decision suites, and cross-process Docker simulation. See [D13 and D14](docs/Decisions.md) and the [offline walkthrough](docs/Phase5.md). Fresh workflow IDs are required after an upgrade.
 - Installed 0.5.0 on Windows Python 3.13.1. Dependency and Ruff checks passed. Of 83 CLI tests, 82 passed with one Windows symlink privilege skip. Four Docker integration tests passed. The cart test confirmed the same simulated draft on replay, one demo record and nine original Docker effects. No live App token, model call, PR or merge was used.
 - Six handoff tests passed. The archive built and verified all 66 files. The five-case Docker pilot completed all ten runs with 4/5 graph and 3/5 loop successes. The local `dist/phase5-demo.json` contains the simulated preview, approval, result and replay comparison. Keep it out of Git.
 - The [Phase 5 branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-5%2Fpublish) runs the offline suites and pilot. Delivery remains main-only. P5-06 needs explicit live authorization and a selected installation. A Git push for CI does not authorize the product to publish drafts.
+
+## Latest handoff
+
+- Phase 6 adds `service/`, `dashboard/`, `tests/service/`, `compose.yaml` and `alembic.ini`. See [D15 and D16](docs/Decisions.md), [service contracts](docs/API.md) and [local startup](docs/Phase6.md). Run `python -m service.launch --demo` after setup. The demo remains a trusted local fixture profile.
+- Windows Python 3.13.1 · 82 of 83 CLI tests passed with one symlink privilege skip. Four Docker tests and seven service tests passed. A simulated lease loss after the first real Docker check recovered with nine checks total. Cross-user denial, event offsets, conflicting decisions, rejection, rollback, revocation and signed webhook replay passed. Two Chrome workflows passed with the real broker. Checked mobile and desktop layouts. Vue type-check, production build, dependency and Ruff checks passed.
+- The five-case pilot completed ten runs. Graph 4/5, loop 3/5, zero model calls. Six archive tests and the 96-file bundle are part of the handoff checks. The [branch CI](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-6%2Foperate) includes a separate service and Chrome job. No live GitHub App setup, external PR or merge.
+- P7-01 begins with a held-out evaluation manifest and preflight tests. Keep tuning and pilot cases separate. Hosted identity, distributed checkpoints and automatic evidence cleanup are outstanding deployment concerns.
 
 ## Handoff template
 

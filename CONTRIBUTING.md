@@ -4,12 +4,12 @@ Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a cle
 
 ## Install the CLI
 
-Use Git and Python 3.12+. Work from a trusted checkout. For a fresh clone, select the Phase 5 branch before installation.
+Use Git and Python 3.12+ for the CLI. For the service use Python 3.13, Node 24 and Docker Compose. Work from a trusted checkout of the Phase 6 branch.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-5/publish
+git switch phase-6/operate
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -59,6 +59,10 @@ patchwork evaluate --json
 ```
 
 The CLI suite exercises GitHub contracts with an injected fake transport. The Docker restart test runs preview, approval, simulated draft creation and replay using the installed CLI. No GitHub App secrets or real draft are required. See [verification](docs/Phase3.md), [restart and review](docs/Phase4.md), [publication](docs/Phase5.md), [pilot scoring](docs/Evaluation.md) and [CI triggers](docs/Delivery.md).
+
+## Service and dashboard
+
+Follow [Phase 6 setup and verification](docs/Phase6.md). Run the PostgreSQL integration tests and the Chrome suite on a fresh schema. They require the built Docker image. Run `python -m ruff check service tests/service` with Ruff installed, then `npm run build --prefix dashboard` to type-check and compile the Vue client. Do not expose the demo session outside loopback.
 
 ## Review checklist
 

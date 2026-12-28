@@ -43,6 +43,14 @@ Use one destination per trusted run. Preview binds the actor, installation, targ
 
 Commit intent before each group of remote effects. Reserve a deterministic branch and create it only once. Reconcile an interrupted branch or draft using the recorded commit and revision marker. A missing response may require manual recovery. This favors preventing duplicate submissions over silently retrying an ambiguous operation. See [recovery cases](Phase5.md).
 
+## D15 · Local operations service
+
+PostgreSQL owns task transitions, immutable decisions, evidence references and event order. The outbox retries lost Celery deliveries. A leased worker checks its identity before recording progress. Keep the established local SQLite checkpoint and effect ledger per run to avoid duplicating completed Docker checks. This limits recovery to workers sharing a trusted filesystem.
+
+## D16 · Offline workspace
+
+The Vue client and API share a loopback origin. The first profile is a trusted local account with access to six controlled Python fixtures. Every demo run passes through the same queue and Docker gates. Use a separate, uniquely named test schema for browser verification. Live model calls and real GitHub publishing stay disabled. See the [service guide](Phase6.md).
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

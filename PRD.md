@@ -1,7 +1,7 @@
 # Product requirements
 
 - **Owner** · repository maintainer
-- **Stage** · Phase 5 local revision-bound decisions and draft simulation. GitHub App integration has offline coverage. The owner deferred a real demonstration.
+- **Stage** · Phase 6 local dashboard, scoped service API, durable queue and offline review decisions. Live App acceptance remains deferred.
 - **Primary user** · a developer with a reproducible issue in an authorized Python repository
 
 ## User outcome

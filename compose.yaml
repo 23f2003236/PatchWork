@@ -1,0 +1,30 @@
+name: patchwork-local
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: patchwork
+      POSTGRES_PASSWORD: ${PW_DB_PASSWORD:?Set a private local database password}
+      POSTGRES_DB: patchwork
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: ["pg_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "patchwork"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    environment:
+      PW_REDIS_PASSWORD: ${PW_REDIS_PASSWORD:?Set a private local broker password}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$PW_REDIS_PASSWORD\" --appendonly yes"]
+    ports: ["127.0.0.1:56379:6379"]
+    volumes: ["redis_data:/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$PW_REDIS_PASSWORD redis-cli ping | grep PONG"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  pg_data:
+  redis_data:

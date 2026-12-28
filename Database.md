@@ -4,7 +4,9 @@
 
 [Phase 5](docs/Phase5.md) adds a singleton `receipt` row with the first verified evidence digest and Unix timestamp. A singleton `publication` row holds the frozen revision, actor and target metadata, decision, timestamps, publication stage, branch, commit and confirmed draft metadata in JSON. Every external operation has a durable pending state before submission. The `demo` table stores only simulated branch, commit and draft number. No private keys, access tokens, source blobs or raw GitHub responses belong in these tables. Protect this local store from untrusted writers.
 
-The PostgreSQL schema below remains a Phase 6 design. It specifies invariants for future migrations.
+**Phase 6** · [Identity migration](service/migrations/versions/001_identity.py) and [run migration](service/migrations/versions/002_runs.py) implement the local PostgreSQL profile. The logical model below also describes future hosted requirements. Run `python -m service.launch` from the [setup guide](docs/Phase6.md) to initialize or upgrade. Migrations are forward-only.
+
+Local actors use high-entropy bearer tokens stored as digests. GitHub IDs may be null. `repository_access` restricts individual grants and the requester owns each task. A task has one run. A fresh attempt at a closed run requires a new task. The outbox contains IDs and event kind only. The run version is the event sequence. A worker reserves a lease for 90 seconds and renews at verification boundaries. Revision references share a private JSON evidence artifact outside PostgreSQL. A separate per-thread SQLite database retains LangGraph state and the Docker journal. Workers therefore need the same trusted host filesystem. Approval creates a second outbox entry. Simulation records a branch and commit fingerprint and leaves the real PR number empty.
 
 ## Relationships
 
@@ -50,7 +52,7 @@ Use UUID primary keys (`id`) unless a composite key is listed. Use UTC `timestam
 | outbox | run_id, effect_key, kind, payload, delivered_at? | Unique effect_key. Index pending deliveries. |
 | webhook_deliveries | delivery_id, event_type, processed_at? | GitHub delivery ID as PK for replay detection |
 
-## Invariants to implement
+## Invariants for the local and hosted profiles
 
 - Scope every read and write through the repository and active installation membership. Check the individual repository grant too. Revocation stops new actions. Restrict approval to an authorized maintainer.
 - Require artifact references to belong to the revision's run via composite foreign keys. Enforce publication repository equality with the task in the write transaction. Never accept a client-supplied storage key.
@@ -61,7 +63,7 @@ Use UUID primary keys (`id`) unless a composite key is listed. Use UTC `timestam
 
 ## Migration and recovery checklist
 
-1. Add versioned Alembic migrations when P6 starts. Create identity and repository tables, then tasks and runs, artifacts, revisions, effects and evaluation tables. Use explicit FK targets and index referencing columns used in joins.
+1. Apply the versioned Alembic migrations to an empty schema or existing identity schema. Keep a tested backup of PostgreSQL and private run files before rollout.
 2. Test upgrade on an empty database and on seeded prior state. Exercise duplicate requests, concurrent decisions, stale leases, revoked grants, event replay and two tenants with overlapping names.
 3. Roll back incompatible deployments using a tested backup or forward repair. Avoid destructive downgrades on live evidence. Validate counts, outstanding effects and thread references after restore.
 4. Expire temporary workspaces immediately after execution. Configure retention before hosting. Delete expired artifacts and redact related payloads according to policy. If required evidence is gone, block publication and request a new run.
