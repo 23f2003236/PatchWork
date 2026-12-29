@@ -1,12 +1,14 @@
-"""Paired offline pilot. Keep the scoring oracle outside both strategies."""
+"""Paired offline trials. Keep the scoring oracle outside both strategies."""
 
 import json
 import math
+import platform
 import statistics
 import tempfile
 import time
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from pathlib import Path
 
@@ -69,13 +71,14 @@ def preflight(case, runner):
             or oracle(case, options, result) != "PASS"
         ):
             raise Blocked(result.get("reason", "INVALID_REFERENCE"))
-        matches = rank(scan(options["root"]).files, tokens(case.issue), 1)
+        matches = rank(scan(options["root"]).files, tokens(case.issue), 3)
         return {
             "case": case.name,
             "snapshot_sha256": result["snapshot_sha256"],
             "reference_sha256": result["candidate"]["patch_sha256"],
             "oracle_sha256": digest(case.test(case.hidden)),
             "localized": bool(matches and matches[0]["path"] == case.path),
+            "top3": any(m["path"] == case.path for m in matches),
         }
 
 
@@ -88,6 +91,7 @@ def trial(case, strategy, runner):
         "success": False,
         "attempts": [],
         "oracle": "NOT_RUN",
+        "verified": False,
     }
     with tempfile.TemporaryDirectory() as tmp:
         folder = Path(tmp)
@@ -100,10 +104,12 @@ def trial(case, strategy, runner):
                 result = orchestrate(**options, run_id=run_id, state_dir=folder / "state")
             row.update(
                 status=result["status"],
+                baseline=result["baseline"],
                 attempts=result["attempts"],
                 evidence_sha256=result["evidence_sha256"],
                 reason=result.get("reason"),
-                snapshot_sha256=result["snapshot_sha256"],
+                snapshot_sha256=result.get("snapshot_sha256"),
+                verified=result["verified"],
             )
             if result["verified"]:
                 row["oracle"] = oracle(case, options, result)
@@ -127,7 +133,12 @@ def summarize(rows):
     return {
         "success": sum(r["success"] for r in rows),
         "scheduled": len(rows),
-        "verified": sum(r["oracle"] != "NOT_RUN" for r in rows),
+        "verified": sum(r.get("verified", r["oracle"] != "NOT_RUN") for r in rows),
+        "hidden_failures": sum(r["oracle"] in {"EXPECTED_FAILURE", "FAIL"} for r in rows),
+        "human_acceptance": None,
+        "failed": dict(
+            Counter(r["reason"] for r in rows if r["status"] == "FAILED" and r.get("reason"))
+        ),
         "first_failed": len(first_failed),
         "recovered": sum(r["success"] for r in first_failed),
         "comparable": len(comparable),
@@ -142,17 +153,75 @@ def summarize(rows):
     }
 
 
-def evaluate(runner):
+def paired(rows):
+    by_case = {}
+    for row in rows:
+        arms = by_case.setdefault(row["case"], {})
+        if row["strategy"] in arms:
+            raise Blocked("DUPLICATE_ARM")
+        arms[row["strategy"]] = row["success"]
+    counts = dict.fromkeys(["both", "loop_only", "graph_only", "neither"], 0)
+    for arms in by_case.values():
+        if set(arms) != {"loop", "graph"}:
+            raise Blocked("INCOMPLETE_PAIR")
+        wins = [s for s in arms if arms[s]]
+        key = "neither" if not wins else "both" if len(wins) == 2 else wins[0] + "_only"
+        counts[key] += 1
+    return counts
+
+
+def scheduled(case, strategy, runner):
+    start = time.perf_counter()
+    try:
+        return trial(case, strategy, runner)
+    except Exception as exc:  # noqa: BLE001 - isolate a failed trial at the scheduling boundary
+        # Preserve the denominator and omit raw exceptions, paths and file contents.
+        return {
+            "case": case.name,
+            "strategy": strategy,
+            "run_id": uuid.uuid4().hex,
+            "status": "FAILED",
+            "reason": "WORKSPACE_IO" if isinstance(exc, OSError) else "TRIAL_ERROR",
+            "oracle": "NOT_RUN",
+            "success": False,
+            "attempts": [],
+            "seconds": round(time.perf_counter() - start, 3),
+        }
+
+
+def evaluate(runner, suite="pilot", *, preflight_only=False):
+    if suite == "heldout":
+        from .heldout import HELDOUT, manifest
+
+        cases, workers = HELDOUT, 4
+        try:
+            pins = manifest()
+        except Blocked as exc:
+            return {"status": "BLOCKED", "reason": str(exc), "runs": [], "fixtures": []}
+        suite_hash = identity(pins)
+    elif suite == "pilot":
+        cases, workers = CASES, 1
+        suite_hash = identity([asdict(c) for c in cases])
+    else:
+        raise Blocked("UNKNOWN_SUITE")
     config = {
-        "suite": "pilot-v1",
+        "suite": suite + "-v1",
         "workflow": VERSION,
         "repetitions": 1,
         "attempt_limit": 3,
         "timeout_s": runner.timeout,
         "model": "offline-replay",
+        "providers": "disabled",
         "mypy": False,
-        "suite_sha256": identity([asdict(c) for c in CASES]),
+        "suite_sha256": suite_hash,
         "source_sha256": implementation_id(),
+        "python": platform.python_version(),
+        "host": platform.system(),
+        "parallel_pairs": workers,
+        "checks": ["pytest", "ruff", "regression"],
+        "expected_failure": "behavior",
+        "cleanup": "disposable directory and container",
+        "order": "loop first on odd positions, graph first on even",
     }
     report = {"status": "BLOCKED", "config": config, "fixtures": [], "runs": []}
     try:
@@ -160,21 +229,43 @@ def evaluate(runner):
         report["config_sha256"] = identity(config)
     except Blocked as exc:
         return {**report, "reason": str(exc)}
-    for case in CASES:
+
+    def check(case):
         try:
-            report["fixtures"].append(preflight(case, runner))
-        except Blocked as exc:
-            return {**report, "reason": str(exc), "preflight_case": case.name}
-    report["localization_at_1"] = {
-        "hits": sum(f["localized"] for f in report["fixtures"]),
-        "cases": len(CASES),
-    }
+            return preflight(case, runner)
+        except (Blocked, OSError) as exc:
+            return {
+                "case": case.name,
+                "error": str(exc) if isinstance(exc, Blocked) else "WORKSPACE_IO",
+            }
+
     strategies = ("loop", "graph")
-    for index, case in enumerate(CASES):
-        for strategy in strategies if index % 2 == 0 else strategies[::-1]:
-            report["runs"].append(trial(case, strategy, runner))
+
+    def compare(item):
+        index, case = item
+        order = strategies if index % 2 == 0 else strategies[::-1]
+        return [scheduled(case, s, runner) for s in order]
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for index, fixture in enumerate(pool.map(check, cases)):
+            if "error" in fixture:
+                return {**report, "reason": fixture["error"], "preflight_case": fixture["case"]}
+            if suite == "heldout":
+                fixture = {**pins[index], **fixture}
+            report["fixtures"].append(fixture)
+        for k, label in [(1, "localized"), (3, "top3")]:
+            report[f"localization_at_{k}"] = {
+                "hits": sum(f[label] for f in report["fixtures"]),
+                "cases": len(cases),
+            }
+        if preflight_only:
+            return {**report, "status": "READY"}
+        for pair in pool.map(compare, enumerate(cases)):
+            report["runs"].extend(pair)
+
     report["metrics"] = {
         s: summarize([r for r in report["runs"] if r["strategy"] == s]) for s in strategies
     }
+    report["paired"] = paired(report["runs"])
     report["status"] = "COMPLETE"
     return report

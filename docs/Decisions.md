@@ -51,6 +51,14 @@ PostgreSQL owns task transitions, immutable decisions, evidence references and e
 
 The Vue client and API share a loopback origin. The first profile is a trusted local account with access to six controlled Python fixtures. Every demo run passes through the same queue and Docker gates. Use a separate, uniquely named test schema for browser verification. Live model calls and real GitHub publishing stay disabled. See the [service guide](Phase6.md).
 
+## D17 · Paired offline measurement
+
+Freeze [heldout-v1](Evaluation.md) by content, including candidate replies. Run both arms only after every reference passes preflight. Keep the pilot, login development case and hidden acceptance separate. The fixed schedule avoids network availability confounds. Record all scheduled failures.
+
+## D18 · Review and delivery after evaluation
+
+Keep the reviewer unchanged for this measurement. Eleven loop-only wins were blocked on an identical patch by the import and call rule. Four additional blocked cases also failed hidden tests in the loop. Any relaxation needs independent safety controls and new cases. Deliver an offline scorecard with the [release review](Phase7.md). Live publishing remains a separate decision.
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

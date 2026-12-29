@@ -21,6 +21,6 @@ This file is the entry point for Codex, Antigravity, OpenCode, Freebuff and huma
 
 ## Prompt for the next chat
 
-> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Architecture.md and docs/Phase6.md. Confirm this checkout contains the local service and Vue dashboard. Run the standard suites from CONTRIBUTING.md and the Phase 6 service checks. Owner deferred live GitHub App setup and draft creation. Keep inference and external publication off. When the owner starts Phase 7, read docs/Evaluation.md and define the held-out suite manifest and preflight tests before running experiments. Update Task.md with measured evidence and the next step.
+> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Evaluation.md and docs/Phase7.md. Verify the phase-7/evaluate checkout and reproduce the scorecard with python scripts/scorecard.py. Follow CONTRIBUTING.md for the full checks. The offline roadmap reached maintainer review. Never change the heldout-v1 results to tune the reviewer. Use a new evaluation split for future changes. Keep live inference and publication off. P5-06 requires explicit owner authorization for a named destination and reviewed revision. Record evidence in Task.md.
 
 If working from an archive, verify its checksum and compare its contents with the latest checkout before continuing. Git history and application secrets are intentionally absent from the archive.

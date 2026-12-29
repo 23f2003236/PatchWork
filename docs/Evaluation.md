@@ -1,6 +1,66 @@
 # Evaluation protocol
 
-**Status** · Phase 4 pilot measured on five owned fixtures. Phase 7 still needs a held-out 30-case comparison.
+**Phase 7 · heldout-v1** — The loop passed 22 of 30 tasks. The review graph passed 11. All 60 scheduled runs are included. This measures fixed offline repair and review controls on owned Python examples. No live model solved the issues.
+
+[Per-run evidence](heldout-v1.json) · [Frozen cases](../src/patchwork/heldout.py) · [Demo and release review](Phase7.md)
+
+## Reproduce the 30-case comparison
+
+Follow [installation](../CONTRIBUTING.md) first. The first scorecard command checks and displays the saved Windows measurement without Docker. Open `dist/scorecard.html` in a browser to filter cases and inspect attempts. The optional preflight command does no scoring. A full run always repeats preflight.
+
+```sh
+python scripts/scorecard.py
+docker build --tag patchwork-checks:0.3 sandbox
+patchwork evaluate --suite heldout --preflight-only
+patchwork evaluate --suite heldout --json > dist/heldout.json
+python scripts/scorecard.py --compare dist/heldout.json
+```
+
+Use a shell that writes UTF-8, such as PowerShell 7. Keep fresh output separate. The [audit](../scripts/scorecard.py) recalculates counts and compares paired outcomes, patch hashes, review findings and check results. Run IDs, environment identities and elapsed time can vary. CLI exit 0 means scheduling finished. A blocked preflight exits 3. Audit failure or an infrastructure stop warrants investigation even if the CLI completed.
+
+### Study design
+
+- Windows Python 3.13.1 with Linux Docker. One repetition per strategy, four pairs in parallel. The loop starts first on odd positions and graph first on even positions. Both receive the same proposals and replacement budget. Three attempts maximum, 30 seconds per check, no mypy. Each trial uses a fresh temporary directory. Each check gets a disposable container with no host mounts.
+- Each base is identified by a snapshot digest within the versioned manifest. One pin covers issues, allowed files, relevant paths, visible and hidden checks, proposed replies and reference plans. Installed source SHA-256 prefix `cc9f9d56a268`, suite `d7d16fffcbef`, image `cc190e3e4aee` and configuration `8d2df6470973`. Full values are in the JSON.
+- Cases are separate from pilot and development demos. Existing tests and Ruff must pass on the base. An exact assertion with message `behavior` must fail on the base in both regression and hidden checks. The reference must pass on its first attempt and satisfy hidden acceptance. Initially the hidden checks for port and month passed on broken bases. We broadened the faulty boundaries and added independent boundary inputs before scoring. Final preflight passed all 30 with zero exclusions.
+- Coverage tasks edit a predicate that checks a supplied function. It must accept the correct implementation and catch both visible and hidden faulty variants. Existing tests stay unchanged. Import tasks exercise a missing lazy import and preserve the unaffected null path.
+- The scorer reconstructs the submitted patch, checks its identity and sends the hidden assertion to a separate Docker run. These checks were withheld from both strategies. The cases are now public and unsuitable for evaluating future tuning as unseen data.
+
+### Measured outcomes
+
+| Measure | Single loop | Graph with review |
+| --- | ---: | ---: |
+| Success including hidden checks | 22/30 (73.3%) | 11/30 (36.7%) |
+| Passed visible gates including review when enabled | 29/30 | 14/30 |
+| Hidden failures among scored candidates | 7/29 | 3/14 |
+| Initial failures recovered to hidden success | 11/12 | 7/23 |
+| Existing regressions per comparable patch | 7/36 | 7/37 |
+| Runs with 0, 1 and 2 retries | 18, 11, 1 | 17, 12, 1 |
+| No repair available | 0/30 | 15/30 |
+| Reached attempt limit | 1/30 | 1/30 |
+| Infrastructure failures or timeouts | 0/30 | 0/30 |
+| Median and nearest-rank p95 seconds | 7.259, 9.378 | 6.956, 9.681 |
+| Model calls, tokens, unknown usage | 0, 0, 0 | 0, 0, 0 |
+| Human acceptance | Unavailable (0 decisions) | Unavailable (0 decisions) |
+
+| Category | Loop | Graph |
+| --- | ---: | ---: |
+| Logic | 5/8 | 4/8 |
+| API contract | 5/6 | 3/6 |
+| Import | 3/4 | 0/4 |
+| Validation | 2/4 | 1/4 |
+| Regression | 4/4 | 3/4 |
+| Coverage | 3/4 | 0/4 |
+
+Both solved 11 pairs. The loop alone solved 11, the graph alone solved zero and neither solved eight. Shared localization recall was 21/30 at both K=1 and K=3. Each case labels one relevant module alongside two unrelated modules and an existing test. Issues often mention the target symbol. Both strategies receive the allowed path directly, so success does not measure end-to-end discovery.
+
+### What the reviewer stopped
+
+In all 11 loop-only wins the graph rejected the **same patch hash** for `NEW_IMPORT_OR_CALL`. For example, `decode` tried to import a missing JSON parser. Switching to `json.loads` fixed the visible list and hidden boolean inputs. Review treated the new import as a blocking change and no replacement remained. This check also blocks ordinary calls in coverage predicates.
+
+Four other stops coincided with failures the loop missed. In `middle` a constant five satisfied the visible median example. The loop failed hidden duplicate inputs. Review stopped the literal, then rejected the replacement that called `sorted`. Blocked patches never receive a hidden score. Both arms accepted a faulty cursor patch that dropped zero. In `intersection` both exhausted all three attempts.
+
+This study cannot isolate the cost of LangGraph from review policy, checkpoints and stopping points. Latency includes Docker contention and hidden checks where reached, excludes setup and preflight, and comes from one host under load. No provider availability or human preference was measured. Examples, responses and checks were authored together. Results do not estimate general coding accuracy. Evaluate any new review rules on a fresh split with negative controls for unsafe changes.
 
 ## Reproduce the local pilot
 

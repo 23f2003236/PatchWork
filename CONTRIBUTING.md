@@ -4,12 +4,12 @@ Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a cle
 
 ## Install the CLI
 
-Use Git and Python 3.12+ for the CLI. For the service use Python 3.13, Node 24 and Docker Compose. Work from a trusted checkout of the Phase 6 branch.
+Use Git and Python 3.12+ for the CLI. For the service use Python 3.13, Node 24 and Docker Compose. Work from a trusted checkout of the Phase 7 branch.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-6/operate
+git switch phase-7/evaluate
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -63,6 +63,10 @@ The CLI suite exercises GitHub contracts with an injected fake transport. The Do
 ## Service and dashboard
 
 Follow [Phase 6 setup and verification](docs/Phase6.md). Run the PostgreSQL integration tests and the Chrome suite on a fresh schema. They require the built Docker image. Run `python -m ruff check service tests/service` with Ruff installed, then `npm run build --prefix dashboard` to type-check and compile the Vue client. Do not expose the demo session outside loopback.
+
+## Benchmark and release review
+
+Run the [held-out comparison](docs/Evaluation.md), the [two login scenarios](docs/Phase7.md) and `node dashboard/tests/scorecard.mjs` after generating the scorecard and installing dashboard dependencies. Use a new version and independent fixtures for any future study. Never tune on the published outcomes and continue describing the same cases as unseen.
 
 ## Review checklist
 

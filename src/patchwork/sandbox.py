@@ -103,6 +103,8 @@ def cleanup(name: str):
 
 
 class DockerRunner:
+    image_tag = IMAGE
+
     def __init__(self, timeout: int = 30):
         if not 1 <= timeout <= 60:
             raise Blocked("INVALID_TIMEOUT")
@@ -112,7 +114,7 @@ class DockerRunner:
     def resolve_image(self) -> str:
         if self.image is None:
             try:
-                result = docker("image", "inspect", "--format", "{{.Id}}", IMAGE)
+                result = docker("image", "inspect", "--format", "{{.Id}}", self.image_tag)
             except (OSError, subprocess.TimeoutExpired):
                 raise Blocked("DOCKER_UNAVAILABLE") from None
             if result.returncode or not re.fullmatch(

@@ -17,7 +17,7 @@ from .review import review
 from .verification import Verification, fingerprint
 
 STAGES = ("baseline", "reproduce", "implement", "test", "repair", "review")
-VERSION = "0.5.0"
+VERSION = "0.7.0"
 
 
 def implementation_id() -> str:

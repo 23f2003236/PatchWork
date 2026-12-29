@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Patchwork · Evaluation notebook</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1013;color:#eef4f6;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}
+main{width:min(1140px,92%);margin:0 auto 64px}header,.flex,.label,.filter,summary{display:flex;align-items:center;gap:12px}
+header{padding:23px 0;border-bottom:1px solid #2a343d;font-size:19px;letter-spacing:-.5px}
+svg{color:#7ce8c4}header span,small,code,.eyebrow,footer{font:12px/1.6 ui-monospace,Consolas,monospace;letter-spacing:.04em}
+header span{color:#aac0ca;margin-left:auto}.eyebrow{color:#7ce8c4;margin-top:36px;text-transform:uppercase}
+h1{font-size:clamp(31px,4vw,49px);line-height:1.1;letter-spacing:-.045em;margin:10px 0 14px}h2{font-size:20px;letter-spacing:-.5px;margin:0}
+p,small,footer{color:#aab7c4}p{margin:4px 0 18px;max-width:80ch}
+.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:16px;margin:28px 0 18px}.panel{padding:22px;border-radius:16px;background:#141a1f;border:1px solid #2b353e}
+.label{justify-content:space-between;font-weight:600;margin-bottom:8px}.label b{font-size:24px;letter-spacing:-.04em}
+.stripe{display:grid;grid-template-columns:repeat(30,1fr);height:32px;gap:3px;margin:0 0 18px}
+.stripe i{border-radius:3px}.win{color:#7ae8c2}.miss{color:#ffbd72}.stop{color:#a2afc4}
+.stripe .win,.key .win{background:#73e2bb}.stripe .miss,.key .miss{background:#ffb969}
+.stripe .stop,.key .stop{background:repeating-linear-gradient(130deg,#485468 0 4px,#35404e 4px 8px)}
+.key i{display:inline-block;height:10px;width:10px;border-radius:2px;margin-right:6px}.key{font-size:13px;color:#bbcad3;flex-wrap:wrap}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}td,th{padding:9px 0;text-align:right;border-bottom:1px solid #2a343d}
+th{font-weight:500;color:#adbbc6}td:first-child,th:first-child{text-align:left}
+.note{border-left:3px solid #70dab8;padding:12px 16px;background:#132622;border-radius:0 8px 8px 0;line-height:1.6;color:#cae8df}
+.filter{margin:32px 0 16px;flex-wrap:wrap}.filter h2{margin-right:auto}
+select,input{padding:9px 12px;background:#151b20;border:1px solid #34404c;color:inherit;border-radius:8px;font:inherit;min-width:0}
+input{max-width:200px}summary{cursor:pointer;display:grid;grid-template-columns:1fr 1fr 1fr 16px;padding:15px 12px}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';color:#a4bdc9}details[open] summary:after{content:'−'}
+details, .head{border-bottom:1px solid #29333d}details:hover,details[open]{background:#141b20}.head{pointer-events:none;text-transform:uppercase;color:#9caeba;font:12px monospace;letter-spacing:.06em}.head:after{content:''}
+summary span{font-size:14px}summary b{font-weight:550}.info{padding:0 12px 20px}.info .flex{align-items:stretch}.item{background:#0c1115;flex:1;padding:14px;border-radius:9px;overflow-wrap:anywhere;min-width:0;font-size:14px}
+.item div{margin:9px 0;font-size:13px;color:#c1cdda}code{color:#88daba}footer{padding:28px 0;overflow-wrap:anywhere}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.panel{padding:15px}.filter h2{width:100%}.filter{gap:7px}.info .flex{flex-direction:column}
+input{width:100%;max-width:none}select{font-size:14px;flex:1}summary{grid-template-columns:1.2fr 1fr 1fr 10px;padding:12px 3px;gap:5px;font-size:13px}summary span{font-size:12px}summary b{overflow-wrap:anywhere}header span{font-size:10px}.stripe{gap:2px}td,th{font-size:13px}}
+</style></head>
+<body><main>
+<header><svg width="25" height="25" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 0h11v5H5v6H0zm13 0h11v11h-5V5h-6zM0 13h5v6h6v5H0zm19 0h5v11H13v-5h6zM8 8h8v8H8z"/></svg><strong>Patchwork</strong><span>HELDOUT-V1 &nbsp; / &nbsp; OFFLINE</span></header>
+<div class="eyebrow">Phase 07 &nbsp; • &nbsp; 30 paired tasks &nbsp; / &nbsp; 60 runs</div>
+<h1>What changed with review?</h1>
+<p>Each strategy tried the same fixed proposals in Docker. A pass required the visible checks and a separate hidden test. No live models or human decisions were involved.</p>
+<div class="grid"><section class="panel"><div id="bars"></div>
+<div class="flex key"><span><i class="win"></i>Passed</span><span><i class="miss"></i>Hidden failure</span><span><i class="stop"></i>Blocked</span></div>
+</section><section class="panel"><table><thead><tr><th>Full suite</th><th>Loop</th><th>Graph</th></tr></thead><tbody id="metrics"></tbody></table></section></div>
+<div class="note" id="finding"></div>
+<div class="filter"><h2>Cases <small id="count"></small></h2>
+<input id="search" type="search" aria-label="Search cases" placeholder="Search cases">
+<select id="group" aria-label="Category"><option value="">All categories</option></select>
+<select id="outcome" aria-label="Outcome"><option value="">All outcomes</option><option>Both passed</option><option>Loop only</option><option>Graph only</option><option>Neither passed</option></select></div>
+<summary class="head"><span>Task</span><span>Single loop</span><span>Review graph</span></summary>
+<div id="rows"></div><footer id="footer"></footer></main>
+<script id="evidence" type="application/json">__REPORT__</script>
+<script>
+const $=id=>document.getElementById(id), d=JSON.parse($('evidence').textContent)
+const arms=['loop','graph'], names=['Single loop','Review graph']
+const cases=d.fixtures.map(f=>{
+  const pair=arms.map(s=>d.runs.find(r=>r.strategy===s&&r.case===f.case))
+  const outcome=['Neither passed','Graph only','Loop only','Both passed'][2*pair[0].success+pair[1].success]
+  return {...f,pair,outcome}
+})
+function el(parent,tag,txt='',cls=''){
+  const n=document.createElement(tag)
+  n.textContent=txt
+  n.className=cls
+  parent.append(n)
+  return n
+}
+const style=r=>r.success?'win':r.verified?'miss':'stop'
+const label={win:'Passed',miss:'Hidden fail',stop:'Blocked'}
+arms.forEach((s,i)=>{
+  const head=el($('bars'),'div','','label')
+  el(head,'span',names[i])
+  el(head,'b',d.metrics[s].success+' / 30')
+  const stripe=el($('bars'),'div','','stripe')
+  cases.forEach(f=>{
+    const kind=style(f.pair[i])
+    el(stripe,'i','',kind).title=f.case+' · '+label[kind]
+  })
+})
+for(const [key,fn] of [['Visible passes',m=>m.verified+'/30'],['Recovery',m=>m.recovered+'/'+m.first_failed],['Regressions',m=>m.regressions+'/'+m.comparable],['Median time',m=>m.median_s.toFixed(2)+' s'],['p95 time',m=>m.p95_s.toFixed(2)+' s']]){
+ const tr=el($('metrics'),'tr')
+ el(tr,'td',key)
+ arms.forEach(s=>el(tr,'td',fn(d.metrics[s])))
+}
+const same=cases.filter(f=>f.outcome==='Loop only'&&f.pair[0].attempts.at(-1).patch_sha256===f.pair[1].attempts.at(-1).patch_sha256)
+$('finding').textContent='The graph blocked '+same.length+' patches that passed in the loop, with identical patch hashes. It also blocked '+cases.filter(f=>style(f.pair[0])==='miss'&&style(f.pair[1])==='stop').length+' cases where the loop missed a hidden failure. Expand any row to inspect both attempts and review findings.'
+for (const category of new Set(cases.map(f=>f.category))) $('group').add(new Option(category==='api'?'API':category[0].toUpperCase()+category.slice(1),category))
+function render(){
+ const visible=cases.filter(f=>(!$('group').value||f.category===$('group').value)&&(!$('outcome').value||f.outcome===$('outcome').value)&&(f.case+' '+f.issue).toLowerCase().includes($('search').value.trim().toLowerCase()))
+ $('rows').replaceChildren()
+ $('count').textContent=visible.length+' / 30'
+ if(!visible.length) el($('rows'),'p','No cases match these filters.')
+ visible.forEach(f=>{
+  const detail=el($('rows'),'details'), row=el(detail,'summary')
+  el(row,'b',f.case)
+  for (const r of f.pair) el(row,'span',label[style(r)]+' · '+r.attempts.length+'×',style(r))
+  const info=el(detail,'div','','info')
+  el(info,'p',f.issue+' · '+f.category+' · '+(f.localized?'Top match':'Missed at rank 1'))
+  const wrap=el(info,'div','','flex')
+  f.pair.forEach((r,i)=>{
+    const col=el(wrap,'section','','item')
+    el(col,'b',names[i]+' · '+r.seconds.toFixed(2)+' s')
+    for(const a of r.attempts){
+      el(col,'div','#'+a.number+'  '+(a.failure||'Visible pass')+' · '+a.checks.map(c=>c.check+' '+c.outcome).join(' / '))
+      for (const finding of a.review?.findings||[]) el(col,'code',finding.code+' · '+finding.path)
+    }
+    el(col,'div','Hidden test · '+r.oracle+(r.reason?' / '+r.reason:''))
+    el(col,'small','Patch SHA-256 · '+r.attempts.at(-1).patch_sha256)
+  })
+ })
+}
+for (const k of ['search','group','outcome']) $(k).addEventListener('input',render)
+$('footer').textContent='One replay per arm · Four parallel pairs · Small synthetic Python tasks · No model quality estimate. Suite SHA-256 '+d.config.suite_sha256
+render()
+</script></body></html>

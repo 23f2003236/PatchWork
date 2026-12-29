@@ -4,9 +4,9 @@
 
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
-| PR targeting `main` | Ubuntu with Python 3.12 and Windows with 3.13 | None |
-| Push to `phase-1/**` through `phase-6/**` | Same matrix plus Docker, service and Chrome suites | None |
-| Push to `main` | Same checks | Upload after all six jobs pass, then download and verify |
+| PR targeting `main` | CLI and handoff on Ubuntu and Windows, plus Docker, service and benchmark on Linux | None |
+| Push to `phase-1/**` through `phase-7/**` | Same seven jobs | None |
+| Push to `main` | Same checks | Upload after all seven jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
 The [workflow](../.github/workflows/handoff.yml) requests read-only repository contents, disables checkout credential persistence and pins action commits. CLI jobs install the package and run offline tests, including fake GitHub API contracts. The Linux Docker job also checks the simulated approval and draft replay across processes. No provider credentials, live inference, GitHub App keys or real PRs are used.
@@ -29,6 +29,6 @@ The Phase 6 job installs pinned Python service dependencies, runs npm ci, type-c
 
 The workflow requests 14 days of [artifact retention](https://docs.github.com/en/actions/tutorials/store-and-share-data). For an expired bundle, rebuild the trusted revision using [local commands](../CONTRIBUTING.md). For a failed run, inspect the first failing step, reproduce locally and correct the cause. Discard mismatched downloads. Recover older documents from a previously verified commit. Never force-push to roll back a bundle.
 
-## Future gates
+## Product gates
 
-The Linux Docker job builds the runner from `sandbox/` and checks isolation, timeout cleanup, repair, exhaustion and cross-process resume. It runs the complete pilot and validates the per-case outcomes. Package and image builds need network access. The fixture containers run offline. Later add migrations, frontend builds and a staging smoke test.
+The Docker job checks the five-case pilot. A separate [Phase 7 job](Phase7.md) repeats the [held-out comparison](Evaluation.md), compares every outcome and executes both login scenarios. The service job also checks the offline scorecard in desktop and mobile Chrome. Only the sanitized held-out measurement is included in the bundle. No raw scenario diffs, run databases, browser screenshots or generated HTML are uploaded. Package and image builds need network access. The fixture containers run offline.

@@ -1,7 +1,7 @@
 # Task ledger
 
-- **Current** · Phase 6 on `phase-6/operate` from `phase-5/publish` at `c3648b6`. No merge to `main`.
-- **Next** · P7-01 only when the owner starts Phase 7. P5-06 remains deferred by owner choice.
+- **Current** · Phase 7 on `phase-7/evaluate` from Phase 6 `082125e`. No merge to `main`.
+- **Next** · Maintainer review of the [measured results](docs/Evaluation.md) and [release plan](docs/Phase7.md). P5-06 remains deferred by owner choice.
 - **Product status** · The local Vue workspace runs owned fixtures through FastAPI, PostgreSQL, Redis, Celery and isolated Docker checks. Decisions remain offline.
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
@@ -75,13 +75,12 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - [x] P6-04 · Build the responsive Vue workspace with original pixel artwork, metrics, filtering, review queue, live timeline and test evidence.
 - [x] P6-05 · Run Chrome and database integration suites, update delivery checks and package the portable handoff.
 
-## Remaining milestones
+## Phase 7 · Evaluate
 
-| Phase | Depends on | Deliverables | Exit evidence |
-| --- | --- | --- | --- |
-| P7 · Evaluate | P6 | 30-task benchmark, docs, threat review, demo and product delivery plan | Publish raw counts, limitations and evidence for both PRD scenarios |
-
-Split the P7 row into testable IDs when that phase opens.
+- [x] P7-01 · Freeze a separate 30-case manifest. Verify every existing suite, bug reproduction, reference and hidden assertion before scheduling.
+- [x] P7-02 · Run both offline strategies on all 30 cases and publish paired outcomes, counts, timings and limitations.
+- [x] P7-03 · Exercise the FastAPI login and exhausted-budget demos. Preserve diagnostics locally and confirm no publisher call.
+- [x] P7-04 · Deliver a filterable scorecard, threat review, CI reproduction gate, handoff and product delivery plan.
 
 ## Phase 1 evidence
 
@@ -118,12 +117,18 @@ Split the P7 row into testable IDs when that phase opens.
 - Six handoff tests passed. The archive built and verified all 66 files. The five-case Docker pilot completed all ten runs with 4/5 graph and 3/5 loop successes. The local `dist/phase5-demo.json` contains the simulated preview, approval, result and replay comparison. Keep it out of Git.
 - The [Phase 5 branch workflow](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-5%2Fpublish) runs the offline suites and pilot. Delivery remains main-only. P5-06 needs explicit live authorization and a selected installation. A Git push for CI does not authorize the product to publish drafts.
 
-## Latest handoff
+## Phase 6 evidence
 
 - Phase 6 adds `service/`, `dashboard/`, `tests/service/`, `compose.yaml` and `alembic.ini`. See [D15 and D16](docs/Decisions.md), [service contracts](docs/API.md) and [local startup](docs/Phase6.md). Run `python -m service.launch --demo` after setup. The demo remains a trusted local fixture profile.
 - Windows Python 3.13.1 · 82 of 83 CLI tests passed with one symlink privilege skip. Four Docker tests and seven service tests passed. A simulated lease loss after the first real Docker check recovered with nine checks total. Cross-user denial, event offsets, conflicting decisions, rejection, rollback, revocation and signed webhook replay passed. Two Chrome workflows passed with the real broker. Checked mobile and desktop layouts. Vue type-check, production build, dependency and Ruff checks passed.
 - The five-case pilot completed ten runs. Graph 4/5, loop 3/5, zero model calls. Six archive tests and the 96-file bundle are part of the handoff checks. The [branch CI](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-6%2Foperate) includes a separate service and Chrome job. No live GitHub App setup, external PR or merge.
-- P7-01 begins with a held-out evaluation manifest and preflight tests. Keep tuning and pilot cases separate. Hosted identity, distributed checkpoints and automatic evidence cleanup are outstanding deployment concerns.
+
+## Latest handoff
+
+- P7-01 through P7-04 added `src/patchwork/heldout.py`, revised the evaluation CLI, added `tests/cli/test_heldout.py`, `scripts/scorecard.*`, `dashboard/tests/scorecard.mjs`, `scripts/scenarios.py`, the login fixtures, separate Dockerfile and CI gates. See [D17 and D18](docs/Decisions.md).
+- Windows Python 3.13.1, installed 0.7.0. Corrected two initial preflight failures before scoring. All 30 bases and references passed final checks. [60 recorded runs](docs/heldout-v1.json) yielded 22/30 loop successes and 11/30 graph successes. No exclusions, calls to models or remote publication. The original pilot remained 3/5 and 4/5. The [FastAPI demo](docs/Phase7.md) reached review on attempt one and refused preview after three failures in the negative case.
+- Local checks passed. 91 of 92 CLI tests passed, with one Windows symlink privilege skip. Four Docker tests, seven service integration tests, two Chrome workflows and desktop/mobile scorecard checks passed. Dependency, Ruff, Vue build and type checks passed. Six handoff tests and a 108-file verified bundle. See [branch CI](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-7%2Fevaluate).
+- Run `python scripts/scorecard.py` after setup. Review the 11 matching patches blocked by the import and call rule. Keep this baseline fixed. Any future policy change needs a new split. The live App demo, hosting and release are unverified and remain owner decisions.
 
 ## Handoff template
 

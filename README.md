@@ -6,7 +6,9 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
-**Phase 6 · Local dashboard** — Queue a Python repair, follow Docker checks in real time and review the diff before deciding. The workspace runs six controlled scenarios with fixed proposals. Approvals produce a local simulation. Live GitHub App setup remains deferred.
+**Phase 7 · Offline evaluation** — A paired run on 30 synthetic Python tasks recorded 22 successes for the loop and 11 for the review graph. The reviewer rejected 11 identical patches that passed hidden checks in the loop. [Results and limitations](docs/Evaluation.md) · [Release review](docs/Phase7.md)
+
+Run `python scripts/scorecard.py` after [CLI setup](CONTRIBUTING.md). Open `dist/scorecard.html` for a searchable, offline comparison of all 60 results. Use `patchwork evaluate --suite heldout --json` with the Docker image below to repeat the study. The workspace still uses fixed proposals and simulated approvals.
 
 [Start the next session](AGENTS.md) · [Pick a task](Task.md) · [Inspect CI runs](https://github.com/23f2003236/PatchWork/actions)
 
@@ -104,7 +106,7 @@ patchwork publish --repo examples/cart --task "Fix item total" --file pricing.py
 
 The first preview freezes the destination. Use the returned revision digest for each decision. Approval and draft creation are separate commands. The default result is `SIMULATED`. [Try the full offline demo and read the GitHub App setup](docs/Phase5.md).
 
-## Future login demo
+## Login demo
 
 | Evidence | Example for a login failure |
 | --- | --- |
@@ -113,7 +115,7 @@ The first preview freezes the destination. Use the returned revision digest for 
 | Verification | Valid input succeeds, invalid credentials yield 401 and missing fields yield 422. Existing tests still pass. |
 | Decision | A reviewer sees the exact diff, test output and remaining uncertainty. Only approval of that revision unlocks a draft PR. |
 
-This is the demo specification. Results will be published after reproducible runs.
+The [FastAPI walkthrough](docs/Phase7.md) reached human review after one correction. The negative run exhausted three attempts, retained the last diff and blocked preview with zero remote calls.
 
 ## Verify this checkout
 
@@ -144,7 +146,7 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | Components, agent loop and design decisions | [Architecture](docs/Architecture.md) · [Decisions](docs/Decisions.md) |
 | Persistence, permissions and resumability | [Database](Database.md) · [API contracts](docs/API.md) |
 | Free-tier routing and data controls | [Providers](docs/Providers.md) · [Security](SECURITY.md) |
-| Benchmarks and failure analysis | [Evaluation](docs/Evaluation.md) |
+| Benchmarks and failure analysis | [Evaluation](docs/Evaluation.md) · [Measured evidence](docs/heldout-v1.json) · [Demo and release plan](docs/Phase7.md) |
 | Local checks, reviews and CI/CD | [Contributing](CONTRIBUTING.md) · [Delivery](docs/Delivery.md) |
 
 OpenRouter, NVIDIA, Groq and Gemini adapters are covered by mocked contract tests. Live inference is disabled by default. No provider account or live model has been verified.

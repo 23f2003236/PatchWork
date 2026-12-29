@@ -128,9 +128,15 @@ def arguments(argv: list[str] | None) -> argparse.Namespace:
         "--prefix", default="", help="Remote subdirectory matching the local snapshot"
     )
     pilot = commands.add_parser(
-        "evaluate", allow_abbrev=False, help="Compare five offline cases in Docker"
+        "evaluate", allow_abbrev=False, help="Compare offline repair strategies in Docker"
     )
     pilot.add_argument("--json", action="store_true")
+    pilot.add_argument("--suite", choices=("pilot", "heldout"), default="pilot")
+    pilot.add_argument(
+        "--preflight-only",
+        action="store_true",
+        help="Validate fixtures without scheduling trials",
+    )
     args = parser.parse_args(argv)
     if args.command == "evaluate":
         return args
@@ -389,17 +395,19 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "evaluate":
             from .evaluation import evaluate
 
-            report = evaluate(DockerRunner())
+            report = evaluate(DockerRunner(), args.suite, preflight_only=args.preflight_only)
             if args.json:
                 print(json.dumps(report, sort_keys=True))
             elif report["status"] == "BLOCKED":
-                print("BLOCKED", report["reason"])
+                print("BLOCKED", report.get("preflight_case", ""), report["reason"])
+            elif report["status"] == "READY":
+                print("READY", len(report["fixtures"]), "validated fixtures")
             else:
                 for strategy, metrics in report["metrics"].items():
                     print(
                         strategy, metrics["success"], "successful out of", metrics["scheduled"]
                     )
-            return 0 if report["status"] == "COMPLETE" else 3
+            return 0 if report["status"] in {"READY", "COMPLETE"} else 3
         if args.command in {"verify", "workflow"}:
             return verify_command(args)
         if args.command == "propose":

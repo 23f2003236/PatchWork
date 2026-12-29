@@ -1,7 +1,7 @@
 # Product requirements
 
 - **Owner** · repository maintainer
-- **Stage** · Phase 6 local dashboard, scoped service API, durable queue and offline review decisions. Live App acceptance remains deferred.
+- **Stage** · Phase 7 offline measurement and [release review](docs/Phase7.md). Live App acceptance and maintainer release decision remain pending.
 - **Primary user** · a developer with a reproducible issue in an authorized Python repository
 
 ## User outcome

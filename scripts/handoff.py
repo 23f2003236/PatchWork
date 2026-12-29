@@ -54,6 +54,11 @@ FILES = (
     "service/migrations/versions/001_identity.py", "service/migrations/versions/002_runs.py",
     "service/requirements.txt", "service/worker.py",
     "tests/service/test_api.py", "docs/Phase6.md",
+    "src/patchwork/heldout.py", "tests/cli/test_heldout.py",
+    "sandbox/login.Dockerfile", "scripts/scenarios.py",
+    "examples/login_demo/auth.py", "examples/login_demo/test_existing.py",
+    "examples/login_regression.py", "docs/Phase7.md", "docs/heldout-v1.json",
+    "scripts/scorecard.html", "scripts/scorecard.py", "dashboard/tests/scorecard.mjs",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",
