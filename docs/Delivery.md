@@ -5,7 +5,7 @@
 | Trigger | Checks | Delivery |
 | --- | --- | --- |
 | PR targeting `main` | CLI and handoff on Ubuntu and Windows, plus Docker, service and benchmark on Linux | None |
-| Push to `phase-1/**` through `phase-7/**` | Same seven jobs | None |
+| Push to `phase-1/**` through `phase-8/**` | Same seven jobs | None |
 | Push to `main` | Same checks | Upload after all seven jobs pass, then download and verify |
 | Manual Actions run | Same matrix | Only for `main` |
 
@@ -31,4 +31,4 @@ The workflow requests 14 days of [artifact retention](https://docs.github.com/en
 
 ## Product gates
 
-The Docker job checks the five-case pilot. A separate [Phase 7 job](Phase7.md) repeats the [held-out comparison](Evaluation.md), compares every outcome and executes both login scenarios. The service job also checks the offline scorecard in desktop and mobile Chrome. Only the sanitized held-out measurement is included in the bundle. No raw scenario diffs, run databases, browser screenshots or generated HTML are uploaded. Package and image builds need network access. The fixture containers run offline.
+The Docker job checks the five-case pilot. A separate [Phase 7 job](Phase7.md) repeats the [held-out comparison](Evaluation.md), compares every outcome and repeats [both review policies](Phase8.md) and executes both login scenarios. The service job also checks the offline scorecard in desktop and mobile Chrome. Only sanitized study evidence is included in the bundle. No raw scenario diffs, run databases, browser screenshots or generated HTML are uploaded. Package and image builds need network access. The fixture containers run offline.

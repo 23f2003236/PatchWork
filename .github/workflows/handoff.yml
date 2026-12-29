@@ -2,7 +2,7 @@ name: PATCHWORK CI and delivery
 
 on:
   push:
-    branches: [main, 'phase-1/**', 'phase-2/**', 'phase-3/**', 'phase-4/**', 'phase-5/**', 'phase-6/**', 'phase-7/**']
+    branches: [main, 'phase-1/**', 'phase-2/**', 'phase-3/**', 'phase-4/**', 'phase-5/**', 'phase-6/**', 'phase-7/**', 'phase-8/**']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -153,6 +153,8 @@ jobs:
           docker build --tag patchwork-checks:0.3 sandbox
           patchwork evaluate --suite heldout --json > heldout.json
           python scripts/scorecard.py --compare heldout.json
+      - name: Reproduce both reviewer decisions on fresh candidates
+        run: python -m scripts.reviewer_study --compare docs/review-v1.json
       - name: Verify both PRD scenarios without publishing
         run: |
           docker build --tag patchwork-login:0.7 --file sandbox/login.Dockerfile sandbox

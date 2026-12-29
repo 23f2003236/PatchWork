@@ -6,6 +6,8 @@
 
 A developer reports a bug. PATCHWORK will find the relevant Python code, reproduce the failure, propose a small change and show the test results next to the diff. The developer decides whether to open a draft pull request.
 
+**Phase 8 · Review and live demo** — See [the one-line cart correction](https://github.com/23f2003236/PatchWork/pull/1/files). Three live providers matched the tested reference. An authorized GitHub App created one draft. On a separate 30-patch reviewer study, correct decisions rose from 15 to 22, but incorrect acceptances rose from 2 to 7. [Evidence and trade-offs](docs/Phase8.md)
+
 **Phase 7 · Offline evaluation** — A paired run on 30 synthetic Python tasks recorded 22 successes for the loop and 11 for the review graph. The reviewer rejected 11 identical patches that passed hidden checks in the loop. [Results and limitations](docs/Evaluation.md) · [Release review](docs/Phase7.md)
 
 Run `python scripts/scorecard.py` after [CLI setup](CONTRIBUTING.md). Open `dist/scorecard.html` for a searchable, offline comparison of all 60 results. Use `patchwork evaluate --suite heldout --json` with the Docker image below to repeat the study. The workspace still uses fixed proposals and simulated approvals.
@@ -149,4 +151,4 @@ The build writes a portable handoff and SHA-256 checksum to `dist/`. [Delivery g
 | Benchmarks and failure analysis | [Evaluation](docs/Evaluation.md) · [Measured evidence](docs/heldout-v1.json) · [Demo and release plan](docs/Phase7.md) |
 | Local checks, reviews and CI/CD | [Contributing](CONTRIBUTING.md) · [Delivery](docs/Delivery.md) |
 
-OpenRouter, NVIDIA, Groq and Gemini adapters are covered by mocked contract tests. Live inference is disabled by default. No provider account or live model has been verified.
+All provider and App tests run offline. The interactive [cart probe](scripts/live_cart.py) needs explicit consent. Groq, Gemini and NVIDIA returned valid fixes in one controlled exercise. OpenRouter was rate limited. The dashboard cannot publish a real draft.

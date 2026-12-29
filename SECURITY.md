@@ -26,7 +26,7 @@ Do not run hostile public repositories or unreviewed model output through this l
 
 Only the [publisher](docs/Phase5.md) may obtain GitHub write access. It requires an explicit live destination, selected installation, authenticated maintainer and matching approval. Keep the App PEM outside the inspected tree and checkout, and keep user tokens out of CLI arguments, CI and logs. Local state is private and trusted. Anyone controlling the host and its credentials can impersonate a local decision. A multi-user service needs separate authentication and protected decision storage.
 
-The publisher creates a new branch and an open draft only. Never merge or push directly to a default branch. A branch push or PR can trigger downstream automation. Review the destination's workflows before live use. No live App installation has been exercised in the Phase 5 demo.
+The publisher creates a new branch and an open draft only. Never merge or push directly to a default branch. A branch push or PR can trigger downstream automation. Review the destination's workflows before live use. [Phase 8](docs/Phase8.md) used a selected-repository installation for one approved draft. The Windows helper stores credentials outside the checkout under user-scoped DPAPI protection. Treat the signed-in Windows session as privileged. The registration page runs only on a trusted loopback interface for a limited time. Never expose it remotely.
 
 ## Local dashboard
 

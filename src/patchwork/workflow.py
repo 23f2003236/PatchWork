@@ -17,7 +17,7 @@ from .review import review
 from .verification import Verification, fingerprint
 
 STAGES = ("baseline", "reproduce", "implement", "test", "repair", "review")
-VERSION = "0.7.0"
+VERSION = "0.8.0"
 
 
 def implementation_id() -> str:
@@ -134,7 +134,7 @@ class JournalRunner:
         return outcome["result"]
 
 
-def workflow(session, saver, pause_after):
+def workflow(session, saver, pause_after, *, legacy=False):
     def step(current: WorkflowState):
         state = deepcopy(current)
         stage = state["stage"]
@@ -152,6 +152,7 @@ def workflow(session, saver, pause_after):
                 session.checks,
                 state["baseline"],
                 attempt,
+                legacy=legacy,
             )
             attempt["review"] = state["review"]
             if state["review"]["passed"]:
@@ -193,6 +194,7 @@ def execution(
     resume: bool = False,
     pause_after: str | None = None,
     completed_only: bool = False,
+    legacy: bool = False,
 ):
     session = Verification(
         root,
@@ -211,6 +213,7 @@ def execution(
         binding = identity(
             [
                 VERSION,
+                legacy,
                 implementation_id(),
                 run_id,
                 session.identity,
@@ -224,7 +227,7 @@ def execution(
             ]
         )
         session.runner = JournalRunner(conn, runner, binding)
-        graph = workflow(session, saver, pause_after)
+        graph = workflow(session, saver, pause_after, legacy=legacy)
         config = {"configurable": {"thread_id": run_id}, "recursion_limit": 64}
         saved = graph.get_state(config)
         if saved.values:

@@ -21,6 +21,6 @@ This file is the entry point for Codex, Antigravity, OpenCode, Freebuff and huma
 
 ## Prompt for the next chat
 
-> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Evaluation.md and docs/Phase7.md. Verify the phase-7/evaluate checkout and reproduce the scorecard with python scripts/scorecard.py. Follow CONTRIBUTING.md for the full checks. The offline roadmap reached maintainer review. Never change the heldout-v1 results to tune the reviewer. Use a new evaluation split for future changes. Keep live inference and publication off. P5-06 requires explicit owner authorization for a named destination and reviewed revision. Record evidence in Task.md.
+> Read AGENTS.md, Task.md, PRD.md, SECURITY.md, docs/Phase8.md and docs/Evaluation.md. Verify phase-8/reviewer and follow CONTRIBUTING.md. The live cart authorization was used for draft #1. Never replay its approval for new work. Default to offline. Keep the original benchmarks frozen and use new examples to test semantic errors. Any further provider use needs explicit prompt and route consent. Never access saved App credentials without owner authorization. Record outcomes in Task.md.
 
 If working from an archive, verify its checksum and compare its contents with the latest checkout before continuing. Git history and application secrets are intentionally absent from the archive.

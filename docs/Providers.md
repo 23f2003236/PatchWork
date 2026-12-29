@@ -1,6 +1,6 @@
 # Free-only model routing
 
-**Phase 2** · all four HTTPS adapters are implemented with synthetic contract tests. Live requests were not made. [Offline preview and replay](Phase2.md) need no keys. The CLI reads process environment variables only for an explicitly requested remote proposal. It never loads a target project's environment file. The [environment template](../.env.example) lists disabled defaults.
+**Phase 2** · all four HTTPS adapters are implemented with synthetic contract tests. The [Phase 8 manual probe](Phase8.md) later obtained matching patches from Groq, NVIDIA and Gemini. OpenRouter was rate limited. [Offline preview and replay](Phase2.md) need no keys. The CLI reads process environment variables only for an explicitly requested remote proposal. It never loads a target project's environment file. The [environment template](../.env.example) lists disabled defaults.
 
 ## Routes to evaluate
 

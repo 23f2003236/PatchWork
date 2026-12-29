@@ -4,12 +4,12 @@ Read [AGENTS.md](AGENTS.md) and choose an open [task](Task.md). Start from a cle
 
 ## Install the CLI
 
-Use Git and Python 3.12+ for the CLI. For the service use Python 3.13, Node 24 and Docker Compose. Work from a trusted checkout of the Phase 7 branch.
+Use Git and Python 3.12+ for the CLI. For the service use Python 3.13, Node 24 and Docker Compose. Work from a trusted checkout of the Phase 8 branch.
 
 ```sh
 git clone https://github.com/23f2003236/PatchWork.git
 cd PatchWork
-git switch phase-7/evaluate
+git switch phase-8/reviewer
 ```
 
 On Windows in PowerShell, activate a new environment for this terminal.
@@ -66,7 +66,7 @@ Follow [Phase 6 setup and verification](docs/Phase6.md). Run the PostgreSQL inte
 
 ## Benchmark and release review
 
-Run the [held-out comparison](docs/Evaluation.md), the [two login scenarios](docs/Phase7.md) and `node dashboard/tests/scorecard.mjs` after generating the scorecard and installing dashboard dependencies. Use a new version and independent fixtures for any future study. Never tune on the published outcomes and continue describing the same cases as unseen.
+Run the [held-out comparison](docs/Evaluation.md), the [two login scenarios](docs/Phase7.md) and `node dashboard/tests/scorecard.mjs` after generating the scorecard and installing dashboard dependencies. Use a new version and independent fixtures for any future study. Never tune on the published outcomes and continue describing the same cases as unseen. Run `python -m scripts.reviewer_study --compare docs/review-v1.json` for the [new paired review study](docs/Phase8.md). Run Docker-intensive suites sequentially on a local workstation. Live scripts are owner-operated and excluded from tests.
 
 ## Review checklist
 

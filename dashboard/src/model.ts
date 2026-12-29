@@ -105,7 +105,7 @@ export async function api<T>(
   body?: unknown,
   key?: string,
 ): Promise<T> {
-  const response = await fetch("/api/v1/" + path, {
+  const request = () => fetch("/api/v1/" + path, {
     method: body ? "POST" : "GET",
     headers: {
       "X-Patchwork": "dashboard",
@@ -113,6 +113,13 @@ export async function api<T>(
       ...(key ? { "Idempotency-Key": key } : {}),
     },
     body: body ? JSON.stringify(body) : undefined,
+  });
+  // A connection reset during navigation can lose an in-flight read. Never
+  // replay a write or retry a server response (including access denials).
+  const response = await request().catch(async (error: unknown) => {
+    if (body !== undefined || !(error instanceof TypeError)) throw error;
+    await new Promise((resolve) => window.setTimeout(resolve, 350));
+    return request();
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));

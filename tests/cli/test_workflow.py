@@ -173,6 +173,19 @@ class WorkflowTests(unittest.TestCase):
         self.assertFalse(runner.calls)
         self.assertTrue(orchestrate(**self.options, runner=runner, resume=True)["verified"])
 
+    def test_review_policy_is_bound_to_checkpoint_and_default_is_guarded(self):
+        proposal = json.loads(self.options["initial"])
+        proposal["edits"][0]["after"] = "    return abs(unit_price * quantity)"
+        self.options.update(initial=json.dumps(proposal))
+        current = orchestrate(**self.options, runner=Runner())
+        self.assertEqual(current["status"], "WAITING_APPROVAL")
+        with self.assertRaisesRegex(Blocked, "INPUT_CHANGED"):
+            orchestrate(**self.options, runner=Runner(), resume=True, legacy=True)
+        self.options.update(run_id="old-policy")
+        legacy = orchestrate(**self.options, runner=Runner(), legacy=True)
+        self.assertFalse(legacy["verified"])
+        self.assertEqual(legacy["review"]["findings"][0]["code"], "NEW_IMPORT_OR_CALL")
+
     def test_review_blocks_new_calls_and_suppression(self):
         proposal = json.loads(self.options["initial"])
         proposal["edits"][0]["after"] = "    return int(unit_price * quantity)  # noqa"

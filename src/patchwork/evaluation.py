@@ -101,7 +101,10 @@ def trial(case, strategy, runner):
             if strategy == "loop":
                 result = verify(**options)
             else:
-                result = orchestrate(**options, run_id=run_id, state_dir=folder / "state")
+                # Frozen v1 studies always replay the original reviewer.
+                result = orchestrate(
+                    **options, run_id=run_id, state_dir=folder / "state", legacy=True
+                )
             row.update(
                 status=result["status"],
                 baseline=result["baseline"],
@@ -207,6 +210,7 @@ def evaluate(runner, suite="pilot", *, preflight_only=False):
     config = {
         "suite": suite + "-v1",
         "workflow": VERSION,
+        "reviewer": "legacy-v1",
         "repetitions": 1,
         "attempt_limit": 3,
         "timeout_s": runner.timeout,

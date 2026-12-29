@@ -59,6 +59,14 @@ Freeze [heldout-v1](Evaluation.md) by content, including candidate replies. Run 
 
 Keep the reviewer unchanged for this measurement. Eleven loop-only wins were blocked on an identical patch by the import and call rule. Four additional blocked cases also failed hidden tests in the loop. Any relaxation needs independent safety controls and new cases. Deliver an offline scorecard with the [release review](Phase7.md). Live publishing remains a separate decision.
 
+## D19 · Evaluate reviewer decisions on the same artifact
+
+The default reviewer now permits a narrow, syntax-checked exception for data transformations. Bind the policy to the workflow checkpoint. Replay the original studies under their original policy. Compare reviewers on a new frozen split after visible verification. The [paired experiment](Phase8.md) shows more correct acceptances with a higher false acceptance count. Keep approval mandatory and prioritize independent semantic tests.
+
+## D20 · Separate live validation from routine operation
+
+Use a prompt-pinned, owner-interactive cart check with independent free accounts and no credential persistence. For the single approved draft use a selected GitHub App installation, a separate authenticated maintainer, a Windows-protected credential store and explicit revision approval. CI and dashboard remain offline. A dashboard read interrupted on reload may retry once. Browser writes are never retried by that code.
+
 ## Decisions still open
 
 - Select specific model IDs after P2 account checks and adapter probes. A screenshot cannot establish a permanent free route.

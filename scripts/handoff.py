@@ -59,6 +59,9 @@ FILES = (
     "examples/login_demo/auth.py", "examples/login_demo/test_existing.py",
     "examples/login_regression.py", "docs/Phase7.md", "docs/heldout-v1.json",
     "scripts/scorecard.html", "scripts/scorecard.py", "dashboard/tests/scorecard.mjs",
+    "scripts/live_cart.py", "scripts/github_demo.py", "scripts/review_cases.py",
+    "scripts/reviewer_study.py", "tests/cli/test_reviewer.py", "tests/cli/test_review_study.py",
+    "tests/cli/test_live_tools.py", "docs/Phase8.md", "docs/review-v1.json",
 )
 ENV = {
     "PATCHWORK_OFFLINE": "true",

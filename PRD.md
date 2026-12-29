@@ -1,7 +1,7 @@
 # Product requirements
 
 - **Owner** · repository maintainer
-- **Stage** · Phase 7 offline measurement and [release review](docs/Phase7.md). Live App acceptance and maintainer release decision remain pending.
+- **Stage** · [Phase 8](docs/Phase8.md). The local review experiment and one authorized live draft are complete. Public deployment and release remain pending.
 - **Primary user** · a developer with a reproducible issue in an authorized Python repository
 
 ## User outcome

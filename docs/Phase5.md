@@ -1,6 +1,6 @@
 # Phase 5 · Review and publish a draft
 
-The [publisher](../src/patchwork/publication.py) loads a completed local graph under its exclusive run lock. The default destination is a local SQLite simulation. The [GitHub App adapter](../src/patchwork/github.py) has been exercised with a fake transport. Live installation and draft creation are deferred by the owner.
+The [publisher](../src/patchwork/publication.py) loads a completed local graph under its exclusive run lock. The default destination is a local SQLite simulation. The [GitHub App adapter](../src/patchwork/github.py) has been exercised with a fake transport. [Phase 8](Phase8.md) completed one owner-authorized installation and draft. The prior approval cannot authorize a new draft.
 
 ## Offline walkthrough
 
@@ -41,7 +41,7 @@ Expect `OFFLINE SIMULATED` and `offline://demo/fixture/pull/1`. Repeating the la
 
 Every action except preview requires `--revision`. Choose `--action reject` instead of approve to decline. Use `--action cancel` before publishing to withdraw approval. Conflicting decisions fail. The CLI returns 0 for a recorded outcome including rejection, 2 for usage errors, 3 for a block and 1 for an unexpected failure. Check the status before reporting success.
 
-## Live setup for a future authorized demo
+## Live setup for a separately authorized demo
 
 Use only a reviewed, owned fixture and a trusted host. The CLI has no sign-in wizard or webhook service. Keep App credentials separate from provider keys, the checkout, the inspected tree and Actions. Never send secrets through chat or place them in command arguments. The environment template stays offline.
 
@@ -67,4 +67,4 @@ The [Git database operations](https://docs.github.com/en/rest/guides/using-the-r
 | `UNCERTAIN_BRANCH` or `UNCERTAIN_DRAFT` | Repeat the same publish command to reconcile. Pending writes are never blindly resubmitted. |
 | `BRANCH_CONFLICT`, `DRAFT_CONFLICT` or `STALE_BASE` | Inspect GitHub manually, including closed PRs, before starting another run. No force push or cleanup occurs. |
 
-GitHub writes and SQLite commits cannot be atomic together. A crash can leave an unreferenced object or an orphan branch. A concurrent upstream change can leave a draft needing manual inspection. The journal prevents a second creation request for a pending draft in the same trusted run. It cannot coordinate independent state copies. The offline harness covers the [decision and replay cases](../tests/cli/test_publication.py) and [GitHub request contracts](../tests/cli/test_github.py). A real end-to-end draft remains unverified.
+GitHub writes and SQLite commits cannot be atomic together. A crash can leave an unreferenced object or an orphan branch. A concurrent upstream change can leave a draft needing manual inspection. The journal prevents a second creation request for a pending draft in the same trusted run. It cannot coordinate independent state copies. The offline harness covers the [decision and replay cases](../tests/cli/test_publication.py) and [GitHub request contracts](../tests/cli/test_github.py). [Live draft #1](https://github.com/23f2003236/PatchWork/pull/1) was confirmed and replayed once.

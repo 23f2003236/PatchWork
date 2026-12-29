@@ -1,7 +1,7 @@
 # Task ledger
 
-- **Current** · Phase 7 on `phase-7/evaluate` from Phase 6 `082125e`. No merge to `main`.
-- **Next** · Maintainer review of the [measured results](docs/Evaluation.md) and [release plan](docs/Phase7.md). P5-06 remains deferred by owner choice.
+- **Current** · Phase 8 on `phase-8/reviewer` from `phase-7/evaluate` at `19c2162`. No merge.
+- **Next** · Investigate remaining semantic errors on a new split if requested. OpenRouter validation is pending quota recovery and a fresh owner-entered key. The authorization for [draft #1](https://github.com/23f2003236/PatchWork/pull/1) is spent.
 - **Product status** · The local Vue workspace runs owned fixtures through FastAPI, PostgreSQL, Redis, Celery and isolated Docker checks. Decisions remain offline.
 
 Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A checkbox means its exit check has evidence. Keep incomplete work open and identify the smallest remaining step.
@@ -63,7 +63,7 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - [x] P5-03 · Require separate preview, decision and publish actions. Reject changed inputs, expired approvals, cancellation and conflicting decisions.
 - [x] P5-04 · Journal commit, branch and draft intents. Reconcile lost replies and prevent duplicate submissions. Verify the confirmed draft identity.
 - [x] P5-05 · Run an offline CLI demo through Docker and SQLite replay. Extend CI, docs and the portable handoff.
-- [ ] P5-06 · Deferred live acceptance. With the owner's authorization, configure a selected installation on an owned demo repo. Verify the exact target and revision with the owner before publishing a single draft. Record its URL and verify replay without merging.
+- [x] P5-06 · [Live acceptance](docs/Phase8.md) completed with one owner-approved draft on the selected repository. Replay confirmed the same URL. The base and main branches stayed unchanged.
 
 ## Phase 6 · Operate
 
@@ -81,6 +81,14 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - [x] P7-02 · Run both offline strategies on all 30 cases and publish paired outcomes, counts, timings and limitations.
 - [x] P7-03 · Exercise the FastAPI login and exhausted-budget demos. Preserve diagnostics locally and confirm no publisher call.
 - [x] P7-04 · Deliver a filterable scorecard, threat review, CI reproduction gate, handoff and product delivery plan.
+
+## Phase 8 · Reviewer and live acceptance
+
+- [x] P8-01 · Bind the new reviewer to checkpoints. Test unsafe changes, shadowing, suppressions and preservation of the original reviewer for historical studies.
+- [x] P8-02 · Preflight 30 separate cases and compare both policies with identical evidence. Publish both false acceptance and false rejection counts.
+- [x] P8-03 · Run the explicitly approved public cart prompt across four routes. Validate the three matching proposals and record the fourth route's rate limit.
+- [ ] P8-04 · Obtain a valid OpenRouter free proposal after cooldown. Require fresh owner input. Do not use paid fallback or switch accounts.
+- [x] P8-05 · Complete P5-06 and add the reviewer comparison, offline integration tests, recovery checks and updated handoff.
 
 ## Phase 1 evidence
 
@@ -123,12 +131,19 @@ Use this file as the shared checkpoint. Read [AGENTS.md](AGENTS.md) first. A che
 - Windows Python 3.13.1 · 82 of 83 CLI tests passed with one symlink privilege skip. Four Docker tests and seven service tests passed. A simulated lease loss after the first real Docker check recovered with nine checks total. Cross-user denial, event offsets, conflicting decisions, rejection, rollback, revocation and signed webhook replay passed. Two Chrome workflows passed with the real broker. Checked mobile and desktop layouts. Vue type-check, production build, dependency and Ruff checks passed.
 - The five-case pilot completed ten runs. Graph 4/5, loop 3/5, zero model calls. Six archive tests and the 96-file bundle are part of the handoff checks. The [branch CI](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-6%2Foperate) includes a separate service and Chrome job. No live GitHub App setup, external PR or merge.
 
-## Latest handoff
+## Phase 7 evidence
 
 - P7-01 through P7-04 added `src/patchwork/heldout.py`, revised the evaluation CLI, added `tests/cli/test_heldout.py`, `scripts/scorecard.*`, `dashboard/tests/scorecard.mjs`, `scripts/scenarios.py`, the login fixtures, separate Dockerfile and CI gates. See [D17 and D18](docs/Decisions.md).
 - Windows Python 3.13.1, installed 0.7.0. Corrected two initial preflight failures before scoring. All 30 bases and references passed final checks. [60 recorded runs](docs/heldout-v1.json) yielded 22/30 loop successes and 11/30 graph successes. No exclusions, calls to models or remote publication. The original pilot remained 3/5 and 4/5. The [FastAPI demo](docs/Phase7.md) reached review on attempt one and refused preview after three failures in the negative case.
 - Local checks passed. 91 of 92 CLI tests passed, with one Windows symlink privilege skip. Four Docker tests, seven service integration tests, two Chrome workflows and desktop/mobile scorecard checks passed. Dependency, Ruff, Vue build and type checks passed. Six handoff tests and a 108-file verified bundle. See [branch CI](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-7%2Fevaluate).
 - Run `python scripts/scorecard.py` after setup. Review the 11 matching patches blocked by the import and call rule. Keep this baseline fixed. Any future policy change needs a new split. The live App demo, hosting and release are unverified and remain owner decisions.
+
+## Latest handoff
+
+- [Phase 8 evidence](docs/Phase8.md) and [decisions D19–20](docs/Decisions.md). Changes include `review.py`, `workflow.py`, `evaluation.py`, `scripts/review_cases.py`, `scripts/reviewer_study.py`, `scripts/live_cart.py`, `scripts/github_demo.py`, Vue read recovery, tests, CI and the portable bundle.
+- Windows Python 3.13.1 with installed 0.8.0. [Fresh comparison](docs/review-v1.json) scored 15/30 legacy and 22/30 updated. False rejections fell from 13 to 1, false acceptances rose from 2 to 7. One concurrent rerun stopped on three container failures. A complete sequential repeat reproduced every original decision. No skipped cases in the published result.
+- Local checks passed. 105 of 106 CLI tests passed with one Windows symlink privilege skip. Four Docker tests, seven PostgreSQL service tests and the ten-run pilot passed (3/5 loop, 4/5 original graph). Chrome initially failed to reconnect after a dropped read. Added one transport retry for reads and a forced-disconnect test. Both Chrome flows and both scorecard widths passed after rebuilding. Ruff, dependency checks, six handoff tests and the 117-file archive check passed. [Branch CI](https://github.com/23f2003236/PatchWork/actions?query=branch%3Aphase-8%2Freviewer) repeats the comparisons without credentials.
+- Groq, Gemini and NVIDIA matched the reference cart patch. OpenRouter returned 429. The confirmed draft changed only the example file. No secrets or local session state belong in the bundle. For offline reproduction start with `python -m scripts.reviewer_study --compare docs/review-v1.json` after setup. Do not reuse this split for tuning or publish another demo under the previous approval.
 
 ## Handoff template
 

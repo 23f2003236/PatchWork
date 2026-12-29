@@ -10,10 +10,20 @@ test("create, reconnect, inspect, reject and search a real run", async ({
     .fill("Check cart quantity multiplication");
   await page.getByRole("button", { name: "Start run" }).click();
   await expect(page.locator(".timeline li").first()).toBeVisible();
+  // Simulate a lost connection on the first detail read after reconnect.
+  let interrupted = false;
+  await page.route("**/api/v1/tasks/*", async (route) => {
+    if (!interrupted && route.request().method() === "GET") {
+      interrupted = true;
+      return route.abort("connectionreset");
+    }
+    return route.continue();
+  });
   await page.reload();
   await expect(page.getByText("Static review passed")).toBeVisible({
     timeout: 65000,
   });
+  expect(interrupted).toBe(true);
   await expect(page.locator(".add")).toContainText("unit_price * quantity");
   await page.getByRole("button", { name: "Checks", exact: true }).click();
   await expect(page.getByText("Base snapshot · original")).toBeVisible();
